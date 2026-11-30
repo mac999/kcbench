@@ -1,0 +1,19 @@
+{
+  "_comment": "Training-prompt alignment on the v0.5.4 data: the n2202 arm retrained with the benchmark's own qa.open layout and no JSON fallback for dict fields, against the same rows, seed and recipe trained with the legacy layout in exp_v054data.json. Only the user-turn layout differs, so the difference is the effect of training on the prompt the model is scored with. Run after exp_v054data.json.",
+  "benchmark_config": "config_kr_v054_ft.json",
+  "model_tag": "qwen3-v054data",
+  "run_tag_prefix": "v054data",
+  "modelfile_template": "Modelfile.qwen3-sft4",
+  "tracks": "probe,sft,uc1_safety,uc2_rebar_spec,uc4_faithfulness,uc5_incident,uc6_verdict,uc7_requirement,uc6_verdict_v2,uc7_requirement_v2",
+  "recipe": {
+    "max_len": 3072, "batch": 2, "accum": 16, "save_every": 100, "epochs": 2,
+    "sft_args": ["--prompt-format", "eval-ko", "--no-json-fallback"]
+  },
+  "datasets": {},
+  "arms": [
+    {"name": "base", "model": "qwen3:8b"},
+    {"name": "n2202", "model": "qwen3-v054data:n2202"},
+    {"name": "n2202-ek", "data": "../ground_truth_v054/train_gen054/train_star_n2202.jsonl", "seed": 20260814}
+  ],
+  "compares": [["n2202", "n2202-ek"], ["base", "n2202-ek"]]
+}
