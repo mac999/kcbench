@@ -44,9 +44,14 @@ ANSWER_TYPES = ("numeric", "nameset")
 # number followed by a unit or a qualifier is a figure, not a heading.
 _ARTICLE = re.compile(r"제\s*(\d+)\s*조(?:\s*의\s*(\d+))?\s*[(（]")
 _NUMBERED = re.compile(r"(?m)^\s*(\d+(?:\.\d+){1,4})\s+(?=[가-힣])(?!이상|이하|초과|미만|배|개|회|일|년|월|시간|분|층|명)")
+# An appendix or addendum ends the article above it: a value in [별표 1] (제4조
+# 관련) is not stated by the article heading that precedes the table.
+_APPENDIX = re.compile(r"별\s*표\s*\d|별\s*지|부\s*칙|부\s*록")
 
+# Placeholders, not real numbers: a model that copies the example must not
+# land on a key.
 CITE_INSTRUCTION = (" 답 다음 줄에 근거가 된 조문 번호를 '근거: 제N조' 또는 "
-                    "'근거: 2.5.1' 형식으로 쓰시오.")
+                    "'근거: N.N.N' 형식으로 쓰시오.")
 
 
 def headings(text: str) -> List[Tuple[int, str]]:
@@ -110,16 +115,20 @@ def build(rows: List[dict], cfg) -> Tuple[List[dict], collections.Counter]:
         above = [h for h in hs if h[0] <= pos]
         passage = text
         if above:
-            key = above[-1][1]
+            hpos, key = above[-1]
         else:
             prev = rows_[idx - 1].get("text", "") if idx > 0 else ""
             hp = headings(prev)
             if not hp:
                 why["no heading above the answer"] += 1
                 continue
-            key = hp[-1][1]
+            hpos, key = hp[-1]
             passage = prev + "\n" + text
-            hs = hp + hs
+            pos += len(prev) + 1
+            hs = hp + [(p + len(prev) + 1, h) for p, h in hs]
+        if _APPENDIX.search(passage, hpos, pos):
+            why["answer in an appendix"] += 1
+            continue
         if len({h[1] for h in hs}) < 2:
             why["one heading only"] += 1
             continue
@@ -128,7 +137,10 @@ def build(rows: List[dict], cfg) -> Tuple[List[dict], collections.Counter]:
             continue
         seen.add(qkey)
         item = {k: v for k, v in r.items()
-                if k not in ("id", "track", "usecase", "context", "instruction_en",
+                # `clause` would be named in the closed-book and RAG hint; the
+                # source miners' clause often disagrees with the heading above
+                # the answer, and where it agrees it gives the citation away.
+                if k not in ("id", "track", "usecase", "context", "clause", "instruction_en",
                              "question_en", "verified_en", "verified_ko")}
         item.update({
             "id": item_id("uc8_citation", r["id"], key),
