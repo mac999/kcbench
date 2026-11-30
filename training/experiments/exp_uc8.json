@@ -1,0 +1,21 @@
+{
+  "_comment": "The citation track (uc8_citation) scored on the registered arms of both model families, no training. Read closed book for whether training taught the clause numbers and open book for whether a model locates the governing clause in the passage. Run with run_experiment.sh experiments/exp_uc8.json.",
+  "benchmark_config": "config_kr_v054_ft.json",
+  "model_tag": "qwen3-v053cmp",
+  "run_tag_prefix": "uc8",
+  "modelfile_template": "Modelfile.qwen3-sft4",
+  "tracks": "uc8_citation",
+  "recipe": {"max_len": 3072, "batch": 2, "accum": 16, "save_every": 100, "epochs": 2},
+  "datasets": {},
+  "arms": [
+    {"name": "qbase", "model": "qwen3:8b"},
+    {"name": "qv052", "model": "qwen3-v053cmp:v052"},
+    {"name": "qn2202", "model": "qwen3-v053cmp:n2202"},
+    {"name": "qv053", "model": "qwen3-v053cmp:v053"},
+    {"name": "kbase", "model": "kanana1.5:8b"},
+    {"name": "kv052", "model": "kanana-v053cmp:v052"},
+    {"name": "kn2202", "model": "kanana-v053cmp:n2202"}
+  ],
+  "compares": [["qbase", "qv052"], ["qbase", "qn2202"], ["qv052", "qn2202"], ["qbase", "qv053"],
+               ["kbase", "kv052"], ["kbase", "kn2202"], ["kv052", "kn2202"]]
+}
