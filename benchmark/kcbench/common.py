@@ -74,7 +74,9 @@ def track_files(cfg) -> Dict[str, str]:
 
 
 
-SCORE_METRICS = ["correct", "f1", "key_f1", "grounded"]
+# citation first: on the citation track it is the measurement and `correct` is
+# the source item's own score, already counted on that item's track.
+SCORE_METRICS = ["citation", "correct", "f1", "key_f1", "grounded"]
 
 
 def score_metrics(cfg: Dict[str, Any] | None = None) -> List[str]:

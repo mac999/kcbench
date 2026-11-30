@@ -571,6 +571,20 @@ def _grade_label(reply, item, tol):
     return grade_label(reply, item)
 
 
+def _grade_cited(reply, item, tol):
+    # The answer is graded by its own type on the text before the citation
+    # line, so a clause number is never read as the answer figure.
+    from kcbench.build_citation import cite_key_in, cites_section
+    text = THINK_RE.sub("", reply)
+    cut = text.rfind("근거")
+    answer, cited = (text[:cut], text[cut:]) if cut >= 0 else (text, text)
+    base = GRADERS[item["answer_type"]][0](reduce_reply(answer), item, tol)
+    main = base.get("correct", base.get("f1", 0.0))
+    c = float(cite_key_in(cited, item["cite"]))
+    sect = float(cites_section(cited, item["cite"], item.get("headings_in_passage") or []))
+    return {**base, "citation": c, "citation_section": sect, "both": main * c}
+
+
 def _grade_verdict(reply, item, tol):
     return grade_verdict(reply, item)
 
@@ -726,6 +740,8 @@ GRADERS = {
     # the evidence list is part of the answer, and reduce_reply keeps only the
     # verdict field, so this one is graded on what the model actually wrote
     "verdict":      (_grade_verdict, True),
+    # raw, because the citation line is what reduce_reply would drop
+    "cited":        (_grade_cited, True),
 }
 
 
