@@ -4,6 +4,7 @@ RAG baseline — score the retrieval a deployment would actually have.
 
     python cb.py rag -m qwen3:8b --tag base-rag --tracks sft
     python cb.py rag -m qwen3:8b --tag base-rag --top-k 5 --think off
+    python cb.py rag -m qwen3:8b --corpus holdout --hint none --embed-model nomic-embed-text   # the earlier setting
 
 The benchmark's two book settings are the ends of a scale, not the whole of it.
 Closed book is a model answering from memory alone; open book hands it the exact
@@ -23,6 +24,13 @@ recall has a ceiling well below 1. `recall_given_present` is the retriever's
 actual hit rate on the items it could possibly serve. `recall_at_k` is the share of
 items whose gold chunk was actually retrieved. An accuracy drop with recall near
 1.0 means the model failed; a drop with low recall means the retriever did.
+
+Two settings make the retrieved run comparable with the other two. `--corpus
+full` searches every chunk of the generated corpus, training side included, so
+each item's gold chunk is present and has to be found among the distractors a
+deployment would face; `holdout` keeps the earlier held-out-only corpus. `--hint
+doc` puts the document name into the question exactly as closed book does, so
+the three settings differ only in the passage.
 """
 from __future__ import annotations
 
@@ -33,6 +41,9 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List
 
+import hashlib
+
+import numpy as np
 import requests
 
 from kcbench.common import (BENCHMARK_NAME, BENCHMARK_VERSION, TRACKS_HELP,
@@ -67,10 +78,52 @@ def normalise_rows(vecs: List[List[float]]) -> List[List[float]]:
     return out
 
 
-def top_k(qv: List[float], mat: List[List[float]], k: int) -> List[int]:
-    scored = [(sum(a * b for a, b in zip(qv, row)), i) for i, row in enumerate(mat)]
-    scored.sort(reverse=True)
-    return [i for _, i in scored[:k]]
+def top_k(qv: List[float], mat: np.ndarray, k: int) -> List[int]:
+    sims = mat @ np.asarray(qv, dtype=np.float32)
+    idx = np.argpartition(-sims, min(k, len(sims) - 1))[:k]
+    return [int(i) for i in idx[np.argsort(-sims[idx])]]
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def full_corpus(cfg) -> List[dict]:
+    # Items are mined from both chunkings the generator writes, so both are
+    # searched; identical chunks are kept once.
+    rows, seen = [], set()
+    base = cfg["generated_dir"]
+    for name in ("rag_corpus.jsonl", "dapt_training_data.jsonl"):
+        for path in sorted(base.rglob(name)):
+            for r in read_jsonl(path):
+                text = r.get("text", "")
+                if text and _sha(text) not in seen:
+                    seen.add(_sha(text))
+                    rows.append({"text": text})
+    return rows
+
+
+def corpus_matrix(cfg, model: str, texts: List[str]) -> np.ndarray:
+    # A full-corpus embedding takes minutes; it is reused across runs keyed by
+    # the embedder and the exact texts.
+    h = hashlib.sha256(model.encode())
+    for t in texts:
+        h.update(t.encode("utf-8")); h.update(b"\0")
+    cache = cfg["out_dir"] / "rag_cache" / f"{model.replace(':', '-')}-{h.hexdigest()[:16]}.npy"
+    if cache.exists():
+        return np.load(cache)
+    mat = np.asarray(normalise_rows(embed(cfg, model, texts)), dtype=np.float32)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    np.save(cache, mat)
+    return mat
+
+
+def with_hint(item: dict, q: str, lang: str) -> str:
+    doc, clause = item.get("doc"), item.get("clause")
+    if not doc:
+        return q
+    where = f"「{doc}」" + (f" {clause}" if clause else "")
+    return f"{where}에 따르면, {q}" if lang == "ko" else f"According to {where}: {q}"
 
 
 def main() -> int:
@@ -81,8 +134,15 @@ def main() -> int:
     ap.add_argument("-m", "--model", required=True)
     ap.add_argument("-t", "--tag")
     ap.add_argument("--tracks", default="sft", metavar="LIST", help=f"{TRACKS_HELP}")
-    ap.add_argument("--embed-model", default="nomic-embed-text")
+    # nomic-embed-text ranked a Korean gold chunk 50th of 26,706; bge-m3 is
+    # multilingual and is the embedder the rest of the benchmark uses
+    ap.add_argument("--embed-model", default=None,
+                    help="default: eval.embed_model from the config (bge-m3)")
     ap.add_argument("--top-k", type=int, default=3)
+    ap.add_argument("--corpus", choices=["full", "holdout"], default="full",
+                    help="search every generated chunk (default) or the held-out chunks only")
+    ap.add_argument("--hint", choices=["doc", "none"], default="doc",
+                    help="name the document in the question as closed book does (default)")
     ap.add_argument("--lang", choices=["ko", "en"], default="ko")
     ap.add_argument("--think", choices=["on", "off"])
     ap.add_argument("--limit", type=int)
@@ -97,23 +157,26 @@ def main() -> int:
         cfg["eval"]["think"] = args.think == "on"
     describe(cfg)
 
+    args.embed_model = args.embed_model or cfg["eval"].get("embed_model", "bge-m3")
     tag = args.tag or f"{args.model.replace(':', '-')}-rag"
     runs_dir = Path(args.runs_dir) if args.runs_dir else cfg["out_dir"] / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
     tol = cfg["eval"]["numeric_tolerance"]
     table = graders_for(cfg, args.model)
 
-    # the corpus a deployment would search: the held-out chunks
-    corpus_rows = read_jsonl(cfg["out_dir"] / "track1_dapt.jsonl")
+    corpus_rows = (full_corpus(cfg) if args.corpus == "full"
+                   else read_jsonl(cfg["out_dir"] / "track1_dapt.jsonl"))
     texts = [r.get("text", "") for r in corpus_rows]
     LOG.info("corpus %d chunk(s), embedding with %s", len(texts), args.embed_model)
-    corpus_keys = [((r.get("provenance") or {}).get("dataset_file"),
-                    (r.get("provenance") or {}).get("row_index")) for r in corpus_rows]
-    mat = normalise_rows(embed(cfg, args.embed_model, texts))
+    # A hit is the chunk the item was mined from, matched by content digest so
+    # the same chunk counts whichever file it was read from.
+    corpus_keys = [_sha(t) for t in texts]
+    mat = corpus_matrix(cfg, args.embed_model, texts)
 
     result = {"benchmark": BENCHMARK_NAME, "version": BENCHMARK_VERSION,
               "tag": tag, "model": args.model, "kind": "rag",
               "embed_model": args.embed_model, "top_k": args.top_k,
+              "corpus": args.corpus, "corpus_chunks": len(texts), "hint": args.hint,
               "lang": args.lang, "limit": args.limit, "book": "retrieved",
               "think": cfg["eval"].get("think"), "tracks": {}}
 
@@ -129,33 +192,29 @@ def main() -> int:
         rows = rows[:args.limit] if args.limit else rows
         LOG.info("track %s: %d item(s)", track_label(t), len(rows))
 
-        qvs = normalise_rows(embed(cfg, args.embed_model,
-                                   [r.get(f"question_{args.lang}") or r.get("question_ko", "")
-                                    for r in rows]))
-        # Recall has a ceiling below 1 whenever the item's source chunk is not
-        # in the corpus at all. The corpus is the held-out chunks; items are
-        # mined from both sides of the contamination line, so uc2 -- 69 % of it
-        # from documents that still train the model -- has 7 of 150 gold chunks
-        # present and a raw recall that cannot exceed 0.047. Reported as
-        # coverage and recall-given-present so a retriever miss is not confused
-        # with a corpus that never held the answer.
+        def question(r):
+            q = r.get(f"question_{args.lang}") or r.get("question_ko", "")
+            if r.get("scenario_ko"):
+                q = f"{r['scenario_ko']}\n\n{q}"
+            return with_hint(r, q, args.lang) if args.hint == "doc" else q
+        qs = [question(r) for r in rows]
+        qvs = normalise_rows(embed(cfg, args.embed_model, qs))
+        # With the held-out corpus, recall has a ceiling below 1: items are
+        # mined from both sides of the contamination line, so uc2 had 7 of 150
+        # gold chunks present. Coverage and recall-given-present keep a
+        # retriever miss apart from a corpus that never held the answer; with
+        # the full corpus coverage should be 1.
         corpus_key_set = set(corpus_keys)
         per_item, hits, reachable, hits_reachable = [], 0, 0, 0
-        for i, (item, qv) in enumerate(zip(rows, qvs), 1):
+        for i, (item, qv, q) in enumerate(zip(rows, qvs, qs), 1):
             idx = top_k(qv, mat, args.top_k)
             passage = "\n\n".join(texts[j] for j in idx)
-            # The item's context is an excerpt cut from a corpus chunk, so the
-            # strings do not match; provenance does. A retrieval counts as a hit
-            # when it returns the chunk the item was mined from, identified by
-            # the generated file and row it came from.
-            pv = item.get("provenance") or {}
-            gold = (pv.get("dataset_file"), pv.get("row_index"))
-            present = gold[0] is not None and gold in corpus_key_set
+            gold = (item.get("provenance") or {}).get("chunk_sha256")
+            present = gold is not None and gold in corpus_key_set
             reachable += int(present)
-            if gold[0] is not None and gold in {corpus_keys[j] for j in idx}:
+            if gold is not None and gold in {corpus_keys[j] for j in idx}:
                 hits += 1
                 hits_reachable += int(present)
-            q = item.get(f"question_{args.lang}") or item.get("question_ko", "")
             instr = item.get(f"instruction_{args.lang}") or item.get("instruction_ko", "")
             prompt = render(cfg, f"rag.{args.lang}",
                              passage=passage, question=q, instruction=instr)
