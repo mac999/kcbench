@@ -800,7 +800,7 @@ from a second direction:
 |---|---|---|
 | **Format mismatch** | 82% of training answers are prose; 81% of scored items ask for a bare figure | the model was never shown the task it is graded on. **More data does not fix this** |
 | **Distribution mismatch** | equipment and services is 3.2% of training against 17.0% of the evaluation | the categories weighted most at scoring time are the thinnest in training |
-| **Scale** | 3.7M tokens, one pass, LoRA rank 64 | roughly three orders of magnitude below the budgets at which DAPT is reported to add knowledge |
+| **Scale** | 13.0M tokens, one pass, LoRA rank 64 | roughly three orders of magnitude below the budgets at which DAPT is reported to add knowledge |
 
 Across a 3,000-pair sample **no training instruction asks for a bare number at
 all**, so a model holding the fact can still score zero for expressing it the
@@ -849,7 +849,7 @@ The last row cost the most to learn: abstention degraded monotonically the more
 directly it was trained.
 
 > **Size your own run against this before generalising from it.** The negative
-> result is specific to a 3.7M-token corpus, a rank-64 adapter, and an
+> result is specific to a 13.0M-token corpus, a rank-64 adapter, and an
 > evaluation set that is 60.3% amendment-exposed. What transfers is the method
 > — classify your items by revision exposure before deciding what to train, and
 > score the volatile class on retrieval rather than on memory.
@@ -1147,7 +1147,7 @@ to any of it.
 
 Those are that project's conclusions rather than the benchmark's — the
 benchmark only supplies the numbers, and the document opens by saying what they
-are conditioned on: a 3.7M-token corpus of synthetic pairs mined largely from
+are conditioned on: a 13.0M-token corpus of synthetic pairs mined largely from
 regulation under active amendment, a rank-64 adapter, 128 GB of GPU memory, and
 one base model. Change any of those and the answers
 may change. The reasoning transfers further than the figures do.
