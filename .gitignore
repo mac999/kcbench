@@ -103,6 +103,7 @@ benchmark/config.json.bak
 !/ground_truth_v054/uc6_verdict_v2.jsonl
 !/ground_truth_v054/uc7_requirement.jsonl
 !/ground_truth_v054/uc7_requirement_v2.jsonl
+!/ground_truth_v054/uc8_citation.jsonl
 !/ground_truth_v054/reviews.json
 
 # training: scripts only. Checkpoints, adapters and logs stay local.
