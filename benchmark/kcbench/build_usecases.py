@@ -510,6 +510,7 @@ def build_missing_measures(cfg, holdout, key: str, uc: dict, rej: Rejects) -> Li
 EXTERNAL_BUILDERS = {
     "verdict_from_thresholds": "kcbench.build_verdict",
     "requirement_from_thresholds": "kcbench.build_requirement",
+    "citation_from_items": "kcbench.build_citation",
 }
 
 

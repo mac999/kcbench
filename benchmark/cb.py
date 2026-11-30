@@ -26,6 +26,7 @@ COMMANDS = {
     "probe":    ("kcbench.build_probe", "mine the probe set from trained-on documents"),
     "requirement": ("kcbench.build_requirement",
                     "mine a requirement-sentence track from threshold items"),
+    "citation": ("kcbench.build_citation", "derive a clause-citation track from held-out items"),
     "usecases": ("kcbench.build_usecases", "build the use-case tracks"),
     "split":    ("kcbench.make_train_split", "write the training split, holdout excluded"),
     "verify":   ("kcbench.verify_provenance", "trace every item to its source"),

@@ -45,6 +45,13 @@
         "자격"
       ]
     },
+    "uc8_citation": {
+      "enabled": true,
+      "track_file": "uc8_citation.jsonl",
+      "builder": "citation_from_items",
+      "sources": ["track2_sft.jsonl", "uc1_safety_qa.jsonl", "uc2_spec_threshold.jsonl", "probe_trained.jsonl"],
+      "comment": "Citation scored apart from the answer, as the specification asks: the keyed question of a numeric or enumeration item, the source chunk as passage (with the chunk before it when the governing heading sits there), and the nearest clause heading above the keyed span as the cited clause. Kept only when the passage carries two or more distinct headings and the question does not name the clause. Graded with the cited type: citation (exact clause), citation_section (the clause or a heading on its path), and the source type's own score. Build with: python cb.py citation."
+    },
     "uc6_verdict_v2": {
       "drop_conflicting": true,
       "holdout_only": true,

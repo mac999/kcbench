@@ -134,6 +134,13 @@ def main() -> int:
                 continue
             if _run("kcbench.build_requirement", [*shared, "--usecase", key]) != 0:
                 return 1
+        for key, uc in (cfg.get("usecases") or {}).items():
+            if key.startswith("_") or not isinstance(uc, dict):
+                continue
+            if uc.get("builder") != "citation_from_items" or not uc.get("enabled", True):
+                continue
+            if _run("kcbench.build_citation", [*shared, "--usecase", key]) != 0:
+                return 1
 
     if args.skip_split:
         LOG.info("stage 5/7: training split - skipped")
