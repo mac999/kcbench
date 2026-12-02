@@ -1,0 +1,25 @@
+{
+  "_comment": "Seed instability on the v0.5.4 data: the n2202 arms abstained on 14%, 68% and 9% of uc6 v1 items under seeds 20260814, 7 and 42 with the same rows. These arms drop the 43 refusal rows (2.0%) from that file, keep every other row, and train under the same three seeds. If the spread goes with the refusal rows, it is the task type rather than the shuffle that the generator has to address. Run after exp_v054data_evalko.json.",
+  "benchmark_config": "config_kr_v054_ft.json",
+  "model_tag": "qwen3-v054data",
+  "run_tag_prefix": "v054data",
+  "modelfile_template": "Modelfile.qwen3-sft4",
+  "tracks": "probe,sft,uc1_safety,uc2_rebar_spec,uc4_faithfulness,uc5_incident,uc6_verdict,uc7_requirement,uc6_verdict_v2,uc7_requirement_v2",
+  "recipe": {"max_len": 3072, "batch": 2, "accum": 16, "save_every": 100, "epochs": 2},
+  "datasets": {
+    "../ground_truth_v054/train_gen054/train_star_n2202_norefusal.jsonl": {
+      "source": "../ground_truth_v054/train_gen054/train_star_n2202.jsonl",
+      "method": "cap_task_type", "task_type": "refusal", "ratio": 0, "seed": 20260814,
+      "_why": "the n2202 rows without the refusal task type"
+    }
+  },
+  "arms": [
+    {"name": "n2202", "model": "qwen3-v054data:n2202"},
+    {"name": "n2202-s2", "model": "qwen3-v054data:n2202-s2"},
+    {"name": "n2202-s3", "model": "qwen3-v054data:n2202-s3"},
+    {"name": "nr", "data": "../ground_truth_v054/train_gen054/train_star_n2202_norefusal.jsonl", "seed": 20260814},
+    {"name": "nr-s2", "data": "../ground_truth_v054/train_gen054/train_star_n2202_norefusal.jsonl", "seed": 7},
+    {"name": "nr-s3", "data": "../ground_truth_v054/train_gen054/train_star_n2202_norefusal.jsonl", "seed": 42}
+  ],
+  "compares": [["n2202", "nr"], ["n2202-s2", "nr-s2"], ["n2202-s3", "nr-s3"]]
+}
