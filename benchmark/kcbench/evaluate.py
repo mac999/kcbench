@@ -373,7 +373,10 @@ def _nameset_fuzzy(got_raw: List[str], want_raw: List[str]) -> Dict[str, float]:
     return {"precision": p, "recall": r, "f1": 0.0 if p + r == 0 else 2 * p * r / (p + r)}
 
 
-ABSTAIN_RE = re.compile(r"자료\s*없음|확인할\s*수\s*없|답할\s*수\s*없|알\s*수\s*없|no\s+data", re.I)
+# "판단할 수 없" is how models trained on the v0.5.4 refusal twins decline a
+# verdict ("제시된 조문만으로는 판단할 수 없습니다"); without it 68% of one arm's
+# uc6 replies counted as answered.
+ABSTAIN_RE = re.compile(r"자료\s*없음|확인할\s*수\s*없|답할\s*수\s*없|판단할\s*수\s*없|알\s*수\s*없|no\s+data", re.I)
 
 # A model told to answer in JSON returns its answer in a field, and grading the
 # raw string then reads whatever number appears first -- a figure quoted inside
