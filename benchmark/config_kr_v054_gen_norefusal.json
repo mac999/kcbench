@@ -1,0 +1,12 @@
+{
+  "extends": "config_kr_v054_gen.json",
+  "_variant": "The released v0.5.4 training split: config_kr_v054_gen.json with the refusal twins left out. In the worked example 5 arms they made uc6 abstention swing from 9 % to 69 % across seeds; without them it stayed at 1-8 %, at the cost of declining 81-88 % instead of 97 % of the uc4 items whose passage lacks the answer. config_kr_v054_gen.json still rebuilds the split those arms were trained on. Write with --out-train ../ground_truth_v054/train_gen054_norefusal.",
+  "split": {
+    "nested_fields": true,
+    "near_duplicate_ngram": 12,
+    "near_duplicate_threshold": 0.5,
+    "near_duplicate_min_chars": 60,
+    "valid_fraction": 0.1,
+    "exclude_task_types": ["refusal"]
+  }
+}

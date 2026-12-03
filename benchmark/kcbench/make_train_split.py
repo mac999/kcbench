@@ -178,6 +178,10 @@ def main() -> int:
     min_chars = int(sp.get("near_duplicate_min_chars", 60))
     valid_fraction = float(sp.get("valid_fraction", 0.0))
     valid_seed = int(sp.get("valid_seed", cfg.get("holdout", {}).get("seed", 0)))
+    # The v0.5.4 refusal twins taught some seeds to decline verdicts the passage
+    # answers (uc6 abstention 9-69 % across seeds, 1-8 % without them).
+    skip_types = set(sp.get("exclude_task_types") or ())
+    dropped_type: collections.Counter = collections.Counter()
     held_grams = held_shingles(cfg, pdf_held, ngram) if ngram else set()
     dropped_near: collections.Counter = collections.Counter()
     near_docs: set[str] = set()
@@ -209,6 +213,9 @@ def main() -> int:
             src = str(path.relative_to(cfg["generated_dir"]))
             to_valid = valid_side(folder, valid_fraction, valid_seed)
             for r in rows:
+                if r.get("task_type") in skip_types:
+                    dropped_type[r["task_type"]] += 1
+                    continue
                 texts = list(_texts(r, nested))
                 # A row from a document the split kept, carrying text the split
                 if held_digests and any(sha256_text(t) in held_digests for t in texts):
@@ -243,6 +250,8 @@ def main() -> int:
         LOG.warning("%d kept document(s) carried near-duplicates of held-out text "
                     "(%d-gram containment >= %.2f): %s row(s) dropped",
                     len(near_docs), ngram, threshold, dict(dropped_near))
+    if dropped_type:
+        LOG.info("dropped by task type: %s", dict(dropped_type))
     if valid_fraction:
         LOG.info("validation split: %d document(s), rows %s",
                  len(valid_docs), {k: len(v) for k, v in valid.items()})
@@ -266,10 +275,13 @@ def main() -> int:
             LOG.info("wrote %s", write_jsonl(out_dir / f"valid_{kind}.jsonl", rows))
 
     write_json(out_dir / "manifest.json", {
-        "version": "train-split-v2" if (nested or ngram or valid_fraction) else "train-split-v1",
+        "version": ("train-split-v2" if (nested or ngram or valid_fraction or skip_types)
+                    else "train-split-v1"),
         "split_settings": {"nested_fields": nested, "near_duplicate_ngram": ngram,
                            "near_duplicate_threshold": threshold,
-                           "valid_fraction": valid_fraction, "valid_seed": valid_seed},
+                           "valid_fraction": valid_fraction, "valid_seed": valid_seed,
+                           "exclude_task_types": sorted(skip_types)},
+        "rows_dropped_task_type": dict(dropped_type),
         "valid_documents": len(valid_docs),
         "rows_valid": {k: len(v) for k, v in valid.items()},
         "rows_dropped_near_duplicate": dict(dropped_near),
