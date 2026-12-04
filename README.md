@@ -707,12 +707,14 @@ keys and graders — +0.15 to +0.26 on the affected tracks without touching a
 weight — so the scores are a lower bound set by instrument quality as much as
 by the model. What training measurably delivers is the
 form and the language of the output: fine-tuning moved grounded use of a
-supplied clause from 0.875 to 0.988 — answers arrive formatted for the
+supplied clause from 0.875 to between 0.938 and 0.988 across four checkpoints,
+while declining an unsupporting clause fell from 0.950 to 0.688 — answers arrive formatted for the
 pipeline that consumes them — and DAPT adapted the model to the domain's
 terminology, cutting perplexity 40 % across all thirteen document categories.
 The figures that amendments rewrite are served by retrieval rather than by
-weights, and retrieval recovers a fifth to a third of the closed-book gap
-exactly where the corpus holds the answer. Three
+weights. Searching the held-out chunks, retrieval recovered a fifth to a
+third of the closed-book gap where the corpus held the answer; searching the
+whole generated corpus, it recovers about half on most tracks. Three
 lessons from the campaigns generalise beyond one corpus. A defective track
 reads exactly like a model failure until a contrast separates them: uc6 sat
 below its constant-answer baseline for an 8B and a 70B model alike, and only
@@ -746,10 +748,10 @@ the model.
 | Stage | Objective | Metric | Result |
 |---|---|---|---|
 | **DAPT** | next-token prediction over raw clauses | `dapt` perplexity | **7.589 → 4.553, −40%**, all 13 categories |
-| **SFT** | instruction following on mined pairs | grounded use of a supplied clause | **0.875 → 0.988** |
+| **SFT** | instruction following on mined pairs | grounded use of a supplied clause | **0.875 → 0.938–0.988** (v1–v4; 0.988 at v3 only) |
 | **SFT** | — | `uc5` enumeration F1, open book | **0.468 → 0.565**, +0.10 [+0.03, +0.17] |
 | **SFT** | — | expected calibration error (ECE) | **0.641 → 0.281** |
-| **SFT** | — | blank replies | **43% → 0%** |
+| **SFT** | — | blank replies on the probe | **28% after DAPT → 0%**, the base's rate |
 | SFT | — | closed-book factual recall | +0.009, not distinguishable from noise |
 
 These numbers come from the first campaign (key v0.5.1, checkpoints v1–v4,
@@ -840,8 +842,8 @@ trusting anything downstream.
 |---|---|---|
 | perplexity on domain text | **DAPT** | −40%, the largest single move in the campaign |
 | closed-book recall of volatile figures | **RAG** | +0.334 against +0.009 over four SFT recipes |
-| grounded use of supplied context | **SFT** | 0.875 → 0.988 |
-| output format, instruction following | **SFT** | blank replies 43% → 0% |
+| grounded use of supplied context | **SFT** | 0.875 → 0.938–0.988 across checkpoints |
+| output format, instruction following | **SFT** | blank replies 28% after DAPT → 0% |
 | confidence calibration | **SFT** | ECE 0.641 → 0.281 |
 | abstention when unsupported | **none — preserve it** | the untrained base scored highest of five checkpoints |
 

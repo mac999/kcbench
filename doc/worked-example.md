@@ -300,7 +300,7 @@ this corpus produced — Qwen3-8B, 13.0M tokens, LoRA rank 64.
 | Stage | Training data | Measured by | Result on this corpus |
 |---|---|---|---|
 | **DAPT** — continued pre-training | raw chunks, no labels | `dapt` perplexity | **7.589 → 4.553, −40%**, all 13 categories |
-| **SFT** — supervised fine-tuning | instruction/answer pairs | `sft`/`probe` closed book; `sft` open book; `uc5` | knowledge **+0.009 (noise)**; supported-clause use **0.875 → 0.988**; prose **0.468 → 0.565** |
+| **SFT** — supervised fine-tuning | instruction/answer pairs | `sft`/`probe` closed book; `sft` open book; `uc5` | knowledge **+0.009 (noise)**; supported-clause use **0.875 → 0.938–0.988** (0.988 at v3 only); prose **0.468 → 0.565** |
 | **DPO** — preference alignment | chosen/rejected answer pairs | `uc4` abstention; ECE | **not run** — see below |
 | **RAG** — retrieval at inference | no training; an embedder and an index | `cb.py rag`, recall@k | **0.147 → 0.481**, recall@10 0.400 |
 | (any stage) | — | ECE, calibration | **0.641 → 0.281** across the SFT rounds |
@@ -341,7 +341,7 @@ multilingual ones 24–31%, and end to end the difference was **0.144 against
 | perplexity on domain text | **DAPT** | −40%, the campaign's largest single move |
 | closed-book facts | **RAG**, not fine-tuning | +0.334 vs +0.009 across four recipes |
 | complete enumeration | RAG first, then SFT | +0.318 from retrieval; enumeration pairs recovered half of an SFT-caused regression |
-| output format, refusal to guess | **SFT** | blank replies 43% → 0% |
+| output format, refusal to guess | **SFT** | blank replies 28% after DAPT → 0% (43% was the checkpoint served without its template) |
 | confidence calibration | **SFT** | ECE 0.641 → 0.281 |
 | abstention when unsupported | **none — preserve it** | base 0.950 was the best any checkpoint achieved |
 
