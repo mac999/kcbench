@@ -67,6 +67,7 @@ switched off rather than broken. To raise your own copy instead, see
 - [Worked example-2](#worked-example-2-korean-construction-corpus-advanced) — document routing, preference and verifier tracks, and what a second generator release changed
 - [Worked example-3](#worked-example-3-english-instantiation-29-cfr-1926) — the English dataset built from 29 CFR 1926, its settings file and its known defects
 - [Worked example-4](#worked-example-4-does-a-larger-verified-training-set-train-a-better-model) — the v0.5.3 training data fine-tuned and compared against v0.5.2: where more data helped, and the task type that made it collapse
+- [Worked example-5](#worked-example-5-does-the-v054-training-data-repair-the-collapse) — the v0.5.4 training data and answer key: what the repaired rows fixed, and the 43 refusal rows that still destabilise one seed in three
 - [Retrieval ablation and item validity](#retrieval-ablation-and-item-validity) — where the detail lives
 - [System design implications](#system-design-implications) — what the findings imply for the system that motivated them
 - [Adapting it to another domain](#adapting-it-to-another-domain) — what to change when the corpus is not construction
@@ -77,6 +78,7 @@ The longest sections live in their own files so this one stays readable:
 [doc/worked-example-2.md](doc/worked-example-2.md),
 [doc/worked-example-3.md](doc/worked-example-3.md),
 [doc/worked-example-4.md](doc/worked-example-4.md),
+[doc/worked-example-5.md](doc/worked-example-5.md),
 [doc/retrieval-and-validity.md](doc/retrieval-and-validity.md),
 [doc/metrics.md](doc/metrics.md).
 
@@ -1027,6 +1029,11 @@ distance between closed and open book. Where it is not, it adds nothing and
 slightly hurts. The run now reports `gold_in_corpus` and `recall_given_present`
 beside `recall_at_k` so the two failures are not read as one.
 
+Those figures search the held-out chunks only. Searching the whole generated
+corpus instead (26,706 chunks, bge-m3) puts every gold chunk in reach, and
+retrieval then closes about half of the gap on track2, uc1 and uc5 and a fifth
+on uc2 -- [worked example-5](doc/worked-example-5.md#retrieval-over-the-whole-generated-corpus).
+
 ### Report the axes separately, and inside an answer type
 
 The generator routes a document by its title and metadata; `cb.py volatility`
@@ -1144,6 +1151,54 @@ repeats show the collapse is stochastic — the same 2,202-row subsample lands
 at 8%, 18% or 84% abstention depending on nothing but the shuffle seed, while
 the v052 arms stay at 2–6% under every seed. The composition of a training
 set, not the per-row quality, is what this phase measured.
+Generator v0.5.4 rebuilt the refusal rows in response;
+[worked example-5](#worked-example-5-does-the-v054-training-data-repair-the-collapse)
+measures what that changed.
+
+## Worked example-5: does the v0.5.4 training data repair the collapse?
+
+Generator v0.5.4 rebuilt the refusal rows as verified twins of grounded
+answers and capped their share at 8% (1.9% of the verified rows after the
+split), and the answer key was repaired after the expert review as v0.5.4.
+This example scores worked example-4's arms on the repaired key, trains
+Qwen3-8B on the full v0.5.4 set and on a 2,202-row subsample under three
+seeds, and retrains the subsample without its refusal rows. The full account
+is in [doc/worked-example-5.md](doc/worked-example-5.md); the arms are
+declared in `training/experiments/exp_v054.json`, `exp_v054data.json` and
+`exp_v054data_norefusal.json`.
+
+Open book, headline per track on the v0.5.4 key (first seed), and the share
+of uc6 items the model declined to judge:
+
+| Track | base | v052 | v053-full | v054-n2202 | v054-n2202, no refusal | v054-full |
+|---|---:|---:|---:|---:|---:|---:|
+| probe | 0.794 | 0.837 | 0.864 | 0.865 | 0.875 | 0.828 |
+| track2 sft | 0.863 | 0.898 | 0.898 | 0.887 | 0.899 | 0.885 |
+| uc4 faithfulness | 0.919 | 0.940 | 0.709 | 0.960 | 0.907 | 0.828 |
+| uc6 verdict v1 | 0.476 | 0.622 | 0.107 | 0.612 | 0.663 | 0.293 |
+| uc6 verdict v2 | 0.733 | 0.820 | 0.260 | 0.738 | 0.750 | 0.448 |
+| uc6 declined (v1 / v2) | 22% / 6% | 4% / 2% | 95% / 50% | 14% / 12% | 8% / 5% | 41% / 8% |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/uc6-abstention-v054-dark.png">
+  <img alt="Share of uc6 items declined, one dot per training seed. The v0.5.4 equal-size arm spreads from 9% to 69% across three seeds; without its 43 refusal rows both seeds stay under 10%." src="doc/uc6-abstention-v054-light.png">
+</picture>
+
+What it found, briefly. The collapse of worked example-4 is not an artefact of
+the old key: the full v0.5.3 arm still declines 95% of uc6 v1 items on the
+repaired one. The full v0.5.4 set collapses less (uc6 v2 0.260 to 0.448,
+significant by document) and still sits below the untrained base. At equal
+size the three seeds decline 14%, 69% and 9% of uc6 v1 items, so the
+instability of worked example-4 survives the rebuilt rows. It is carried by
+the 43 refusal twins in the subsample. The seed-7 model copies their wording
+onto verdict items whose clause it quotes, and without them the decline
+rate stays at 4-8% under both seeds tried. The price is uc4: on items whose
+passage lacks the answer, correct declines fall from 95-97% to 81-88%. The
+released v0.5.4 split leaves the twins out (`config_kr_v054_gen_norefusal.json`),
+and repairing them is left to the next data release.
+On uc8 the v0.5.4 arms keep base's rate of citing the right clause
+(0.81-0.84 against 0.78) while answering more items right; the full v0.5.3
+arm lost citations significantly (0.70).
 
 ## Retrieval ablation and item validity
 

@@ -169,3 +169,7 @@ The experiment file names every arm, seed, epoch count and derived-set rule;
 bit-exactly. Run artifacts land in `ground_truth_v053/runs/` as
 `v053cmp-<arm>-{open,closed}.json` with paired comparison reports beside
 them. The v053 training data downloads with `./download_dataset.sh v053`.
+
+Generator v0.5.4 rebuilt the refusal rows after this diagnosis.
+[Worked example-5](worked-example-5.md) trains on them and finds the collapse
+reduced but not gone, and still tied to the refusal rows.
