@@ -139,12 +139,17 @@ Everything runs through one entry point, `cb.py`. Each command takes its own
 flags, shown by `python cb.py <command> -h`. Commands that take `--tracks` take
 the names listed under [What each track contains](#track-reference--item-counts-and-answer-types).
 
-Three answer keys ship with the repository. `ground_truth_v052/` is the one
-the published scores were measured on and the default `out_dir`, built against
-the corpus regenerated with generator v0.5.2 and scored in
+Four answer keys ship with the repository. `ground_truth_v054/` is the current
+one: the v0.5.3 corpus, holdout and split with the mining rules repaired after
+the expert review, plus the uc8 citation track; pass it with
+`-c config_kr_v054.json` and see
+[worked example-5](#worked-example-5-does-the-v054-training-data-repair-the-collapse).
+`ground_truth_v053/` is the unrepaired build of the same corpus, scored in
+[worked example-4](#worked-example-4-does-a-larger-verified-training-set-train-a-better-model)
+(`-c config_kr_v053.json`). `ground_truth_v052/` is the key the first published
+scores were measured on and the default `out_dir`, built against the corpus
+regenerated with generator v0.5.2 and scored in
 [worked example-2](#worked-example-2-korean-construction-corpus-advanced).
-`ground_truth_v053/` is the newest build, from the v0.5.3 corpus, and is not
-scored yet; pass it with `-c config_kr_v053.json`.
 `ground_truth/` is the first build, kept so worked example-1 stays
 reproducible; point any command back at it from `benchmark/`:
 
@@ -416,7 +421,10 @@ ground_truth_v052/       the answer key the published scores were measured on,
                          tracked; train/, runs/ and export/ are what the modules
                          build into it, kept local
 ground_truth_v053/       the same, built from the v0.5.3 corpus with
-                         -c config_kr_v053.json, not scored yet
+                         -c config_kr_v053.json, scored in worked example-4
+ground_truth_v054/       the current key: the v0.5.3 corpus with the repaired
+                         mining rules and uc8, -c config_kr_v054.json; scored
+                         in worked example-5
 ground_truth/            the first answer key, kept so worked example-1 stays
                          reproducible (-o ../ground_truth)
 ground_truth_us/         the English answer key for worked example-3, built from
@@ -426,6 +434,8 @@ train_data_v052/         the input side, downloaded from the Drive link in
                          training set), metadata/ -- the input-path defaults
 train_data_v053/         the v0.5.3 regeneration of train_data/, sharing the
                          same corpus and catalogues
+train_data_v054/         the v0.5.4 regeneration, split with
+                         -c config_kr_v054_gen_norefusal.json
 train_data_us/           the English input side, same three subdirectories,
                          collected by scripts/collect_ecfr.py
 download_dataset.bat/.sh fetch the Drive dataset into train_data_v052/, resumable;
