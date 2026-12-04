@@ -49,5 +49,5 @@ if ! "$PY" -c "import socket;s=socket.socket();s.bind(('0.0.0.0',$PORT))" \
     sleep 2
 fi
 
-exec "$PY" "$HERE/benchmark/cb.py" webview -c "$HERE/benchmark/config_kr.json" \
+exec "$PY" "$HERE/benchmark/cb.py" webview -c "$HERE/benchmark/config_kr_v054.json" \
     --host 0.0.0.0 --port "$PORT" --no-browser --readonly

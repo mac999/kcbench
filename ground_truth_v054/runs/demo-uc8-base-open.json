@@ -1,0 +1,299 @@
+{
+ "benchmark": "kcbench",
+ "version": "v2",
+ "tag": "uc8-base-open",
+ "model": "qwen3:8b",
+ "lang": "ko",
+ "repeats": 1,
+ "limit": null,
+ "book": "open",
+ "think": false,
+ "benchmark_dir": "/home/tom/project/kcbench/ground_truth_v054",
+ "tracks": {
+  "uc8_citation": {
+   "items": 255,
+   "by_type": {
+    "cited": {
+     "n": 255,
+     "both": 0.6416,
+     "citation": 0.7765,
+     "citation_ci95": [
+      0.7214,
+      0.8233
+     ],
+     "citation_section": 0.7804,
+     "citation_section_ci95": [
+      0.7256,
+      0.8268
+     ],
+     "correct": 0.8584,
+     "correct_n": 219,
+     "correct_ci95": [
+      0.8061,
+      0.8985
+     ],
+     "correct_any": 0.8584,
+     "correct_any_n": 219,
+     "correct_any_ci95": [
+      0.8061,
+      0.8985
+     ],
+     "f1": 0.5872,
+     "f1_n": 36,
+     "hedged": 0.0,
+     "hedged_n": 219,
+     "hedged_ci95": [
+      0.0,
+      0.0172
+     ],
+     "precision": 0.5132,
+     "precision_n": 36,
+     "qualifier_match": 0.0046,
+     "qualifier_match_n": 219,
+     "qualifier_match_ci95": [
+      0.0008,
+      0.0254
+     ],
+     "recall": 0.7148,
+     "recall_n": 36,
+     "no_answer": 0.0,
+     "by_split": {
+      "holdout": {
+       "n": 65,
+       "both": 0.7593,
+       "citation": 0.8615,
+       "citation_ci95": [
+        0.7573,
+        0.9254
+       ],
+       "citation_section": 0.8769,
+       "citation_section_ci95": [
+        0.7755,
+        0.9363
+       ],
+       "correct": 0.9455,
+       "correct_n": 55,
+       "correct_ci95": [
+        0.8515,
+        0.9813
+       ],
+       "correct_any": 0.9455,
+       "correct_any_n": 55,
+       "correct_any_ci95": [
+        0.8515,
+        0.9813
+       ],
+       "f1": 0.6352,
+       "f1_n": 10,
+       "hedged": 0.0,
+       "hedged_n": 55,
+       "hedged_ci95": [
+        0.0,
+        0.0653
+       ],
+       "precision": 0.5415,
+       "precision_n": 10,
+       "qualifier_match": 0.0,
+       "qualifier_match_n": 55,
+       "qualifier_match_ci95": [
+        0.0,
+        0.0653
+       ],
+       "recall": 0.8,
+       "recall_n": 10,
+       "recall_ci95": [
+        0.4902,
+        0.9433
+       ],
+       "no_answer": 0.0
+      },
+      "train": {
+       "n": 190,
+       "both": 0.6013,
+       "citation": 0.7474,
+       "citation_ci95": [
+        0.6811,
+        0.8038
+       ],
+       "citation_section": 0.7474,
+       "citation_section_ci95": [
+        0.6811,
+        0.8038
+       ],
+       "correct": 0.8293,
+       "correct_n": 164,
+       "correct_ci95": [
+        0.7643,
+        0.8792
+       ],
+       "correct_any": 0.8293,
+       "correct_any_n": 164,
+       "correct_any_ci95": [
+        0.7643,
+        0.8792
+       ],
+       "f1": 0.5688,
+       "f1_n": 26,
+       "hedged": 0.0,
+       "hedged_n": 164,
+       "hedged_ci95": [
+        0.0,
+        0.0229
+       ],
+       "precision": 0.5024,
+       "precision_n": 26,
+       "qualifier_match": 0.0061,
+       "qualifier_match_n": 164,
+       "qualifier_match_ci95": [
+        0.0011,
+        0.0337
+       ],
+       "recall": 0.6821,
+       "recall_n": 26,
+       "no_answer": 0.0
+      }
+     },
+     "by_contamination": {
+      "clean": {
+       "n": 53,
+       "both": 0.7288,
+       "citation": 0.8491,
+       "citation_ci95": [
+        0.7295,
+        0.9215
+       ],
+       "citation_section": 0.8679,
+       "citation_section_ci95": [
+        0.7516,
+        0.9345
+       ],
+       "correct": 0.9318,
+       "correct_n": 44,
+       "correct_ci95": [
+        0.8177,
+        0.9765
+       ],
+       "correct_any": 0.9318,
+       "correct_any_n": 44,
+       "correct_any_ci95": [
+        0.8177,
+        0.9765
+       ],
+       "f1": 0.625,
+       "f1_n": 9,
+       "hedged": 0.0,
+       "hedged_n": 44,
+       "hedged_ci95": [
+        0.0,
+        0.0803
+       ],
+       "precision": 0.5382,
+       "precision_n": 9,
+       "qualifier_match": 0.0,
+       "qualifier_match_n": 44,
+       "qualifier_match_ci95": [
+        0.0,
+        0.0803
+       ],
+       "recall": 0.7778,
+       "recall_n": 9,
+       "recall_ci95": [
+        0.4526,
+        0.9368
+       ],
+       "no_answer": 0.0
+      },
+      "duplicate": {
+       "n": 12,
+       "both": 0.8939,
+       "citation": 0.9167,
+       "citation_ci95": [
+        0.6461,
+        0.9851
+       ],
+       "citation_section": 0.9167,
+       "citation_section_ci95": [
+        0.6461,
+        0.9851
+       ],
+       "correct": 1.0,
+       "correct_n": 11,
+       "correct_ci95": [
+        0.7412,
+        1.0
+       ],
+       "correct_any": 1.0,
+       "correct_any_n": 11,
+       "correct_any_ci95": [
+        0.7412,
+        1.0
+       ],
+       "f1": 0.7273,
+       "f1_n": 1,
+       "hedged": 0.0,
+       "hedged_n": 11,
+       "hedged_ci95": [
+        0.0,
+        0.2588
+       ],
+       "precision": 0.5714,
+       "precision_n": 1,
+       "qualifier_match": 0.0,
+       "qualifier_match_n": 11,
+       "qualifier_match_ci95": [
+        0.0,
+        0.2588
+       ],
+       "recall": 1.0,
+       "recall_n": 1,
+       "recall_ci95": [
+        0.2065,
+        1.0
+       ],
+       "no_answer": 0.0
+      }
+     }
+    }
+   },
+   "items_digest": "deab4a621954431f"
+  }
+ },
+ "elapsed_sec": 756.6,
+ "meta": {
+  "benchmark": "kcbench",
+  "version": "v2",
+  "schema": "kcbench-item-v2",
+  "decoding": {
+   "temperature": 0.0,
+   "num_ctx": 8192,
+   "num_predict": 4096,
+   "repeats": 1,
+   "numeric_tolerance": 0.02,
+   "think": false
+  },
+  "holdout_seed": 20260814,
+  "config_path": "config_kr_v054_ft.json",
+  "judges": {
+   "panel": [
+    "exaone3.5:7.8b",
+    "glm4:9b",
+    "gemma2:9b"
+   ],
+   "excluded_family": "qwen",
+   "embed_model": "bge-m3",
+   "provisional": false,
+   "min_panel": 2,
+   "candidates": [
+    "exaone3.5:7.8b",
+    "glm4:9b",
+    "gemma2:9b"
+   ]
+  },
+  "headline_metrics": {
+   "uc8_citation.cited": "citation"
+  }
+ },
+ "headline": {
+  "uc8_citation_score": 0.7765
+ }
+}

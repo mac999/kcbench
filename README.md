@@ -45,7 +45,7 @@ answer key expects.](doc/webview2.png)
 
 A hosted copy of that console is at the
 [kcbench console demo](https://7kraze5zhvdtss-8888.proxy.runpod.net/):
-read-only, with the bundled runs already loaded, so the item sets and charts can
+read-only, showing the v0.5.4 key with a set of its runs already loaded, so the item sets and charts can
 be browsed without installing anything. It runs on metered hardware and is
 brought up only while someone needs it — if the link does not answer, it is
 switched off rather than broken. To raise your own copy instead, see

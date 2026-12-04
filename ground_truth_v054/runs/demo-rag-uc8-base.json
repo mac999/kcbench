@@ -1,0 +1,203 @@
+{
+ "benchmark": "kcbench",
+ "version": "v2",
+ "tag": "rag-uc8-base",
+ "model": "qwen3:8b",
+ "kind": "rag",
+ "embed_model": "bge-m3",
+ "top_k": 3,
+ "corpus": "full",
+ "corpus_chunks": 26706,
+ "hint": "doc",
+ "lang": "ko",
+ "limit": null,
+ "book": "retrieved",
+ "think": false,
+ "tracks": {
+  "uc8_citation": {
+   "items": 255,
+   "by_type": {
+    "cited": {
+     "n": 255,
+     "both": 0.1397,
+     "citation": 0.1961,
+     "citation_ci95": [
+      0.152,
+      0.2492
+     ],
+     "citation_section": 0.1961,
+     "citation_section_ci95": [
+      0.152,
+      0.2492
+     ],
+     "correct": 0.2831,
+     "correct_n": 219,
+     "correct_ci95": [
+      0.2276,
+      0.3461
+     ],
+     "correct_any": 0.2831,
+     "correct_any_n": 219,
+     "correct_any_ci95": [
+      0.2276,
+      0.3461
+     ],
+     "f1": 0.3672,
+     "f1_n": 36,
+     "hedged": 0.0,
+     "hedged_n": 219,
+     "hedged_ci95": [
+      0.0,
+      0.0172
+     ],
+     "precision": 0.3099,
+     "precision_n": 36,
+     "qualifier_match": 0.0046,
+     "qualifier_match_n": 219,
+     "qualifier_match_ci95": [
+      0.0008,
+      0.0254
+     ],
+     "recall": 0.4898,
+     "recall_n": 36,
+     "no_answer": 0.0,
+     "by_split": {
+      "holdout": {
+       "n": 65,
+       "both": 0.126,
+       "citation": 0.1846,
+       "citation_ci95": [
+        0.1089,
+        0.2955
+       ],
+       "citation_section": 0.1846,
+       "citation_section_ci95": [
+        0.1089,
+        0.2955
+       ],
+       "correct": 0.2364,
+       "correct_n": 55,
+       "correct_ci95": [
+        0.1437,
+        0.3635
+       ],
+       "correct_any": 0.2364,
+       "correct_any_n": 55,
+       "correct_any_ci95": [
+        0.1437,
+        0.3635
+       ],
+       "f1": 0.5965,
+       "f1_n": 10,
+       "hedged": 0.0,
+       "hedged_n": 55,
+       "hedged_ci95": [
+        0.0,
+        0.0653
+       ],
+       "precision": 0.5072,
+       "precision_n": 10,
+       "qualifier_match": 0.0182,
+       "qualifier_match_n": 55,
+       "qualifier_match_ci95": [
+        0.0032,
+        0.0961
+       ],
+       "recall": 0.8,
+       "recall_n": 10,
+       "recall_ci95": [
+        0.4902,
+        0.9433
+       ],
+       "no_answer": 0.0
+      },
+      "train": {
+       "n": 190,
+       "both": 0.1443,
+       "citation": 0.2,
+       "citation_ci95": [
+        0.1493,
+        0.2626
+       ],
+       "citation_section": 0.2,
+       "citation_section_ci95": [
+        0.1493,
+        0.2626
+       ],
+       "correct": 0.2988,
+       "correct_n": 164,
+       "correct_ci95": [
+        0.234,
+        0.3728
+       ],
+       "correct_any": 0.2988,
+       "correct_any_n": 164,
+       "correct_any_ci95": [
+        0.234,
+        0.3728
+       ],
+       "f1": 0.279,
+       "f1_n": 26,
+       "hedged": 0.0,
+       "hedged_n": 164,
+       "hedged_ci95": [
+        0.0,
+        0.0229
+       ],
+       "precision": 0.234,
+       "precision_n": 26,
+       "qualifier_match": 0.0,
+       "qualifier_match_n": 164,
+       "qualifier_match_ci95": [
+        0.0,
+        0.0229
+       ],
+       "recall": 0.3705,
+       "recall_n": 26,
+       "no_answer": 0.0
+      }
+     }
+    }
+   },
+   "recall_at_k": 0.298,
+   "gold_in_corpus": 1.0,
+   "recall_given_present": 0.298,
+   "items_digest": "deab4a621954431f"
+  }
+ },
+ "elapsed_sec": 694.8,
+ "meta": {
+  "benchmark": "kcbench",
+  "version": "v2",
+  "schema": "kcbench-item-v2",
+  "decoding": {
+   "temperature": 0.0,
+   "num_ctx": 8192,
+   "num_predict": 4096,
+   "repeats": 1,
+   "numeric_tolerance": 0.02,
+   "think": false
+  },
+  "holdout_seed": 20260814,
+  "config_path": "config_kr_v054_ft.json",
+  "judges": {
+   "panel": [
+    "exaone3.5:7.8b",
+    "glm4:9b",
+    "gemma2:9b"
+   ],
+   "excluded_family": "qwen",
+   "embed_model": "bge-m3",
+   "provisional": false,
+   "min_panel": 2,
+   "candidates": [
+    "exaone3.5:7.8b",
+    "glm4:9b",
+    "gemma2:9b"
+   ]
+  }
+ },
+ "headline": {
+  "uc8_citation_rag_score": 0.1961
+ }
+}
