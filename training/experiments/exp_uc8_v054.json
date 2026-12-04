@@ -1,29 +1,76 @@
 {
-  "_comment": "The citation track on the arms trained from the v0.5.4 data, no training. Scored after exp_v054data, exp_v054data_norefusal, exp_v054data_evalko and exp_kanana_v054data have registered their models; the earlier arms' runs from exp_uc8.json are reused.",
+  "_comment": "The citation track on the arms trained from the v0.5.4 data, no training. Cut to the arms v0.5.4 closes on: the first n2202 seed, the full set and the two no-refusal seeds; the refusal question moves to the next data release. The earlier arms' runs from exp_uc8.json are reused.",
   "benchmark_config": "config_kr_v054_ft.json",
   "model_tag": "qwen3-v054data",
   "run_tag_prefix": "uc8",
   "modelfile_template": "Modelfile.qwen3-sft4",
   "tracks": "uc8_citation",
-  "recipe": {"max_len": 3072, "batch": 2, "accum": 16, "save_every": 100, "epochs": 2},
+  "recipe": {
+    "max_len": 3072,
+    "batch": 2,
+    "accum": 16,
+    "save_every": 100,
+    "epochs": 2
+  },
   "datasets": {},
   "arms": [
-    {"name": "qbase", "model": "qwen3:8b"},
-    {"name": "qv052", "model": "qwen3-v053cmp:v052"},
-    {"name": "qn2202", "model": "qwen3-v053cmp:n2202"},
-    {"name": "v054data-n2202", "model": "qwen3-v054data:n2202"},
-    {"name": "v054data-n2202-s2", "model": "qwen3-v054data:n2202-s2"},
-    {"name": "v054data-n2202-s3", "model": "qwen3-v054data:n2202-s3"},
-    {"name": "v054data-full", "model": "qwen3-v054data:full"},
-    {"name": "v054data-nr", "model": "qwen3-v054data:nr"},
-    {"name": "v054data-nr-s2", "model": "qwen3-v054data:nr-s2"},
-    {"name": "v054data-nr-s3", "model": "qwen3-v054data:nr-s3"},
-    {"name": "v054data-n2202-ek", "model": "qwen3-v054data:n2202-ek"},
-    {"name": "kv052", "model": "kanana-v053cmp:v052"},
-    {"name": "kanana-v054n2202", "model": "kanana-v054data:v054n2202"},
-    {"name": "kanana-v054full", "model": "kanana-v054data:v054full"}
+    {
+      "name": "qbase",
+      "model": "qwen3:8b"
+    },
+    {
+      "name": "qv052",
+      "model": "qwen3-v053cmp:v052"
+    },
+    {
+      "name": "qn2202",
+      "model": "qwen3-v053cmp:n2202"
+    },
+    {
+      "name": "v054data-n2202",
+      "model": "qwen3-v054data:n2202"
+    },
+    {
+      "name": "v054data-full",
+      "model": "qwen3-v054data:full"
+    },
+    {
+      "name": "v054data-nr",
+      "model": "qwen3-v054data:nr"
+    },
+    {
+      "name": "v054data-nr-s2",
+      "model": "qwen3-v054data:nr-s2"
+    },
+    {
+      "name": "kv052",
+      "model": "kanana-v053cmp:v052"
+    }
   ],
-  "compares": [["qbase", "v054data-n2202"], ["qv052", "v054data-n2202"], ["qn2202", "v054data-n2202"],
-               ["qbase", "v054data-full"], ["v054data-n2202", "v054data-nr"],
-               ["v054data-n2202", "v054data-n2202-ek"], ["kv052", "kanana-v054n2202"]]
+  "compares": [
+    [
+      "qbase",
+      "v054data-n2202"
+    ],
+    [
+      "qv052",
+      "v054data-n2202"
+    ],
+    [
+      "qn2202",
+      "v054data-n2202"
+    ],
+    [
+      "qbase",
+      "v054data-full"
+    ],
+    [
+      "v054data-n2202",
+      "v054data-nr"
+    ],
+    [
+      "v054data-n2202",
+      "v054data-nr-s2"
+    ]
+  ]
 }
