@@ -678,6 +678,17 @@ corpus where this one mines 394).
 | `uc6_verdict_v2` | 810 | verdict 810 | the same judgement, rebuilt after uc6 scored non-discriminating |
 | `uc7_requirement` | 128 | sentence 128 | state the requirement a clause imposes, graded by a judge panel |
 | `uc7_requirement_v2` | 116 | sentence 116 | the same task, remined after the key set measured as the score's ceiling |
+| `uc8_citation` | 255 (v0.5.4 key) | cited 255 | the answer, and the clause that states it, named apart |
+
+Track counts must not be added up. Several tracks reuse one another's items
+by design -- uc4 wraps track2 and uc1 questions in a supporting or swapped
+clause, uc8 asks track2, uc1, uc2 and probe questions again with a citation,
+uc7 v2 is remined from uc7 -- and the miners themselves overlap: uc1 shares 58
+question-answer pairs with track2, and uc2 shares 70 with the probe. In the
+v0.5.4 key the eleven text tracks hold 2,492 items but 1,598 distinct
+question-answer pairs, and the four plain QA tracks (track2, probe, uc1, uc2)
+880 items but 674. Quote the distinct count when the size of the benchmark is
+the point, and read each track's score on its own.
 
 `--tracks uc` runs every use-case track. Use-case tracks are registered in
 the settings file, so adding one takes a config entry rather than a code change.
@@ -687,8 +698,9 @@ stage each diagnoses. The numbers are still accepted — `--tracks 2` is `--trac
 sft` — and run files still key on them, so scores from older runs stay
 comparable. Nothing else needs them.
 
-Six answer types are graded: `numeric`, `nameset`, `label`, `faithfulness`,
-`verdict` and `sentence`. The first five are extractive; `sentence` scores a
+Seven answer types are graded: `numeric`, `nameset`, `label`, `faithfulness`,
+`verdict`, `sentence` and `cited`, which grades the answer by its source item's
+type and the cited clause number apart. The first five and `cited` are extractive; `sentence` scores a
 prose answer on semantic similarity, whether anything required was omitted, and
 whether anything unsupported was added, the last two voted by a panel of judge
 models drawn from families other than the one under test.
