@@ -514,6 +514,16 @@ warning and continuing. Do not change `holdout.seed` after this point — a
 different seed reserves different documents, and two runs on different items
 are not comparable.
 
+What the training split removes besides the held-out documents is set in the
+`split` section of the settings file, and every setting defaults to the
+original behaviour: `nested_fields` hashes every string a row carries,
+`near_duplicate_ngram` and `near_duplicate_threshold` drop rows whose text
+largely repeats a held-out chunk (an amendment notice beside the clause it
+amends), `valid_fraction` cuts a validation set by document, and
+`exclude_task_types` leaves whole task types out.
+[config_kr_v054_gen_norefusal.json](benchmark/config_kr_v054_gen_norefusal.json)
+uses all four; worked example-5 explains the last one.
+
 **2. Baseline the checkpoint you are about to fine-tune.** Every number below
 is meaningless without its "before". This is the step people skip and then
 cannot interpret anything.

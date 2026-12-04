@@ -219,6 +219,16 @@ rather than a hardware one.** Serialise scoring and training, add
 Raise `--batch` before `--accum` while memory allows; they multiply to the same
 effective batch, but a larger forward pass is faster per token.
 
+`sft.py` takes four more. Each defaults to the behaviour the earlier campaigns
+trained with, so their arms rebuild unchanged.
+
+| Flag | Default | What it changes |
+|---|---|---|
+| `--seed` | `20260814` | shuffle order; worked examples 4 and 5 show it can decide whether an arm collapses |
+| `--prompt-format` | `legacy` | `eval-ko` / `eval-en` train on the benchmark's own open-book prompt instead of `{instruction}` + `[조문]` + context |
+| `--no-json-fallback` | off | a row with no context string trains with an empty context, not the JSON of its metadata (8.6% of a v0.5.3 subsample did) |
+| `--target` | `text` | `json` learns the `{answer, evidence, final_label}` object instead of the answer text |
+
 ## Output
 
 ```
