@@ -201,6 +201,8 @@ the published `holdout.json`, which is what training reads.
 | `holdout` | reserve the evaluation documents |
 | `tracks` | mine the dapt, sft and vlm items from the held-out documents |
 | `probe` | mine the training-side probe set |
+| `requirement` | mine the uc7 requirement items from threshold items |
+| `citation` | derive the uc8 clause-citation items from keyed items |
 | `usecases` | build the use-case tracks from the config registry |
 | `split` | write the training split, holdout excluded |
 | `verify` | trace every item to its source and prove nothing trains on it |
@@ -212,6 +214,7 @@ the published `holdout.json`, which is what training reads.
 | `selfcheck` | hallucination signal from sampling consistency, no answer key |
 | `volatility` | classify items by whether a revision changes the answer |
 | `matrix` | score several models and tabulate |
+| `sample` | draw a labelling sample for a human reviewer |
 | `triage` | pick the items a human should review |
 | `sheet` | render a review queue as a spreadsheet, or fold one back |
 | `review` | apply review verdicts, kept across rebuilds |
@@ -380,6 +383,9 @@ benchmark/
     build_probe.py       mine the probe from the trained-on documents
     build_usecases.py    build the use-case tracks from the config registry
     build_verdict.py     mine the verdict track from threshold items
+    build_requirement.py mine the uc7 requirement track from threshold items
+    build_citation.py    derive the uc8 citation track from keyed items
+    mark_duplicates.py   mark held-out items that repeat a trained item
     build_all.py         run the build stages in order
     make_train_split.py  write the training split, holdout excluded
     verify_provenance.py prove where each item came from and that nothing trains on it
