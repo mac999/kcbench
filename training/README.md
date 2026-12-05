@@ -261,8 +261,8 @@ checkpoints directly, so track 1 needs no merge:
 
 ```bash
 cd ../benchmark
-python perplexity.py -m ../training/out/qwen3-8b-dapt --tag dapt-v1
-python compare.py --base v3-ppl-qwen3-8b --after dapt-v1
+python cb.py ppl -m ../training/out/qwen3-8b-dapt --tag dapt-v1
+python cb.py compare --base v3-ppl-qwen3-8b --after dapt-v1
 ```
 
 For the answer tracks, merge and serve:
@@ -272,10 +272,66 @@ cd ../training
 python merge.py --adapter out/qwen3-8b-dapt --out out/qwen3-8b-dapt-merged
 # convert to GGUF and register with Ollama, then
 cd ../benchmark
-python evaluate.py -m qwen3-dapt:v1 --tag dapt-probe --tracks probe --closed-book
-python evaluate.py -m qwen3-dapt:v1 --tag dapt-t2 --tracks 2 --closed-book
-python evaluate.py -m qwen3-dapt:v1 --tag dapt-open --tracks 2
+python cb.py eval -m qwen3-dapt:v1 --tag dapt-probe --tracks probe --closed-book
+python cb.py eval -m qwen3-dapt:v1 --tag dapt-t2 --tracks sft --closed-book
+python cb.py eval -m qwen3-dapt:v1 --tag dapt-open --tracks sft
 ```
+
+Register with the Modelfile for the model's family, not one written by hand:
+`Modelfile.qwen3-sft4` for Qwen3 and `Modelfile.llama31-sft` for Llama-3.1,
+with `FROM` pointed at the new GGUF. The Llama one has no `SYSTEM` line on
+purpose: Ollama renders Llama GGUFs with their embedded template, which writes
+the date block itself.
+
+## Running an experiment file
+
+`run_experiment.sh` runs a whole comparison from one settings file under
+`experiments/`: it rebuilds the declared subsets, then for each arm trains
+(if the arm names `data`), merges, converts to Q4_K_M GGUF with llama.cpp
+(`~/llama.cpp`), registers with Ollama, scores open and closed book, and
+finally writes the paired reports listed under `compares`. Finished steps are
+skipped, so rerunning the same command resumes.
+
+```bash
+export KCBENCH_PY=~/venvs/cu130/bin/python
+bash run_experiment.sh experiments/exp_v054data.json --plan   # what would run
+bash run_experiment.sh experiments/exp_v054data.json          # log: exp_v054data.log
+```
+
+The file names the scoring config, the tracks, the Modelfile and the LoRA
+recipe, then the arms. An arm with `model` scores an existing Ollama model; an
+arm with `data` (and optionally `seed`, `epochs`) trains one first.
+`recipe.base_model` trains from another base, and `recipe.sft_args` passes
+extra `sft.py` flags. [experiments/exp_uc8_v054.json](experiments/exp_uc8_v054.json)
+is a scoring-only example, [experiments/exp_v054data.json](experiments/exp_v054data.json)
+one that trains.
+
+The script talks to the Ollama server named by `OLLAMA_HOST`, by default
+`127.0.0.1:11434`, which must be started with `OLLAMA_MAX_LOADED_MODELS=4` or
+more (see the top-level README).
+
+### More than one GPU (optional)
+
+With one GPU, run experiment files one after another; nothing below is needed.
+With several, run one Ollama server per GPU and one arm per GPU:
+
+```bash
+./serve_ollama_gpus.sh                 # GPU k serves on 127.0.0.1:1143(5+k); stop with: ./serve_ollama_gpus.sh stop
+CUDA_VISIBLE_DEVICES=1 OLLAMA_HOST=127.0.0.1:11436 bash run_experiment.sh experiments/<one-arm>.json
+```
+
+Or put one experiment file per line in a queue and start a worker per GPU;
+each pops the next line under a lock until the queue is empty:
+
+```bash
+nohup bash run_queue.sh 0 11435 experiments/queue.txt &   # log: queue_gpu0.log
+nohup bash run_queue.sh 1 11436 experiments/queue.txt &
+```
+
+If you start the servers yourself, also set `OLLAMA_VULKAN=0` and
+`GGML_VK_VISIBLE_DEVICES=k` beside `CUDA_VISIBLE_DEVICES=k`: Ollama's Vulkan
+backend ignores `CUDA_VISIBLE_DEVICES`, and every server then loads onto the
+same card.
 
 ## Baselines to beat
 

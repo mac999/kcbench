@@ -110,9 +110,14 @@ and the use-case tracks. `dapt` loads the checkpoint locally instead, because
 perplexity needs logprobs over a fixed text rather than generation.
 
 ```
-ollama serve
+OLLAMA_NUM_PARALLEL=8 OLLAMA_MAX_LOADED_MODELS=4 ollama serve
 ollama pull qwen3:8b                        # the model under test
 ```
+
+`OLLAMA_MAX_LOADED_MODELS` must be at least 4: the model under test and the
+three judges below stay loaded together. With fewer, the panel evicts itself
+on every judged item and scoring runs several times slower, with the same
+scores.
 
 Two kinds of track need more than the model under test. Prose answers
 (`uc7_requirement`, and `uc6` reasons) are graded by a judge panel, and
@@ -514,7 +519,9 @@ figures.
 
 What the commands look like end to end, on the question this was built for:
 *we assembled a corpus and fine-tuned on it — did that help?* Times are from a
-GB10 workstation scoring an 8B model through Ollama.
+GB10 workstation scoring an 8B model through Ollama. On one RTX PRO 6000
+(96 GB) the same steps take roughly a quarter of that: a 2,202-row LoRA run in
+45 minutes, and scoring one checkpoint open and closed book in 1.5-2 hours.
 
 **1. Build the benchmark, once.** This splits the corpus, mines the items, and
 writes the training split with the held-out documents removed. Run it before
@@ -581,6 +588,20 @@ ollama create my-ft:v1 -f Modelfile.ft
 
 Check it before scoring: `ollama show my-ft:v1 --modelfile` must show a real
 `TEMPLATE` and the `PARAMETER stop` lines, not `TEMPLATE {{ .Prompt }}`.
+
+Llama-3.1 is the exception. Ollama renders a Llama GGUF with the chat template
+embedded in the file, not the Modelfile `TEMPLATE`, and that template already
+writes the "Cutting Knowledge Date" system block; a `SYSTEM` line in the
+Modelfile adds it a second time and the model is prompted differently from
+training. Use [training/Modelfile.llama31-sft](training/Modelfile.llama31-sft)
+with only `FROM` changed, which reproduces the Hugging Face prompt token for
+token. Qwen3 checkpoints use
+[training/Modelfile.qwen3-sft4](training/Modelfile.qwen3-sft4).
+
+To train, register and score several arms in one go, declare them in an
+experiment file and run `training/run_experiment.sh`;
+[training/README.md](training/README.md#running-an-experiment-file) covers the
+file, and running arms side by side when there is more than one GPU.
 
 **5. Score the fine-tuned checkpoint on the same items.** Same tracks, same
 flags, same config as step 2.
