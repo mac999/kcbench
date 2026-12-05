@@ -14,6 +14,10 @@ PLAN="${2:-}"
 BM="$HERE/../benchmark"; GT_RUNS=""
 LOG="$HERE/$(basename "$EXP" .json).log"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+# One ollama server per GPU: OLLAMA_HOST picks the server this run registers
+# with, unloads from and scores against (the ollama CLI reads it as well).
+OHOST="${OLLAMA_HOST:-127.0.0.1:11434}"; OHOST="${OHOST#http://}"
+OURL="http://$OHOST"
 say(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
 
 # one key per line: kind name model data seed (tab separated, - for absent)
@@ -70,8 +74,8 @@ fi
 "$PY" "$HERE/build_subsets.py" "$HERE/$EXP" >> "$LOG" 2>&1 || { say "subset rebuild failed"; exit 1; }
 
 unload(){
-  for m in $(curl -s localhost:11434/api/ps | "$PY" -c "import sys,json;print(' '.join(x['name'] for x in json.load(sys.stdin).get('models',[])))"); do
-    curl -s localhost:11434/api/generate -d "{\"model\":\"$m\",\"keep_alive\":0}" >/dev/null
+  for m in $(curl -s "$OURL/api/ps" | "$PY" -c "import sys,json;print(' '.join(x['name'] for x in json.load(sys.stdin).get('models',[])))"); do
+    curl -s "$OURL/api/generate" -d "{\"model\":\"$m\",\"keep_alive\":0}" >/dev/null
   done
 }
 
@@ -116,11 +120,11 @@ score(){ # model tag-suffix
     local flag=(); [ "$book" = closed ] && flag=(--closed-book)
     say "eval $rt-$book"
     "$PY" cb.py eval -c "$CFG" -m "$model" -t "$rt-$book" --tracks "$TRACKS" \
-        --think off --repeats 1 "${flag[@]}" >> "$LOG" 2>&1 || say "eval $rt-$book failed"
+        --think off --repeats 1 --ollama-url "$OURL" "${flag[@]}" >> "$LOG" 2>&1 || say "eval $rt-$book failed"
   done
 }
 
-say "start $EXP"
+say "start $EXP (ollama $OURL, CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-all})"
 while IFS=$'\t' read -r _ name model data seed epochs; do
   if [ "$model" != "-" ]; then
     score "$model" "$name"
