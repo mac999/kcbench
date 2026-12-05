@@ -6,9 +6,12 @@
 #     ./download_dataset.sh v053         also the v0.5.3 regeneration into
 #                                        train_data_v053/train_data, for
 #                                        -c config_kr_v053.json
+#     ./download_dataset.sh v054         also the v0.5.4 regeneration into
+#                                        train_data_v054/train_data, for
+#                                        -c config_kr_v054_gen_norefusal.json
 #
-# Both releases share one corpus and catalogue, so data/ and metadata/ always
-# go to train_data_v052/, where config_kr_v053.json inherits them from.
+# All releases share one corpus and catalogue, so data/ and metadata/ always
+# go to train_data_v052/, where the later configs inherit them from.
 #
 # Safe to re-run: finished files are skipped, partial ones resumed. The
 # interpreter is picked the way run_cli.sh picks it (KCBENCH_PY, then a venv
@@ -24,13 +27,15 @@ DATA_ID="1byKtnR64tYzP8p0AviZQRwFvFwairrjH"
 META_ID="1hSZqIjddwi8PmW_Q0KebmD0bb1ctK5qD"
 V052_ID="1JqkTvGBbVFHsaK4juMqiJ_9GyUv6C_ft"
 V053_ID="1kZAL3ZstGPA5y-SDeFvbnB9CzcnMv2rX"
+V054_ID="1OB0PwJC4MLpJq7QPiMDpYBvv1ZAMcrQ-"
 DEST="$HERE/train_data_v052"
 
 RELEASE="${1:-v052}"
 case "$RELEASE" in
     v052) GEN_ID="$V052_ID"; GEN_DEST="$DEST/train_data" ;;
     v053) GEN_ID="$V053_ID"; GEN_DEST="$HERE/train_data_v053/train_data" ;;
-    *) echo "usage: ./download_dataset.sh [v052|v053]" >&2; exit 1 ;;
+    v054) GEN_ID="$V054_ID"; GEN_DEST="$HERE/train_data_v054/train_data" ;;
+    *) echo "usage: ./download_dataset.sh [v052|v053|v054]" >&2; exit 1 ;;
 esac
 
 if [ -z "${KCBENCH_PY:-}" ]; then
@@ -81,6 +86,9 @@ for d in "$DEST/data" "$DEST/metadata" "$GEN_DEST"; do
 done
 if [ "$RELEASE" = v053 ]; then
     echo "done. pass -c config_kr_v053.json to cb.py to use the v053 answer key."
+elif [ "$RELEASE" = v054 ]; then
+    echo "done. write the v0.5.4 training split with"
+    echo "  cb.py split -c config_kr_v054_gen_norefusal.json --out-train ../ground_truth_v054/train_gen054_norefusal"
 else
     echo "done. ./run_cli.sh works with no path arguments now."
 fi

@@ -6,9 +6,12 @@ rem                                        default config_kr.json)
 rem     download_dataset.bat v053          also the v0.5.3 regeneration into
 rem                                        train_data_v053\train_data, for
 rem                                        -c config_kr_v053.json
+rem     download_dataset.bat v054          also the v0.5.4 regeneration into
+rem                                        train_data_v054\train_data, for
+rem                                        -c config_kr_v054_gen_norefusal.json
 rem
-rem Both releases share one corpus and catalogue, so data\ and metadata\ always
-rem go to train_data_v052\, where config_kr_v053.json inherits them from.
+rem All releases share one corpus and catalogue, so data\ and metadata\ always
+rem go to train_data_v052\, where the later configs inherit them from.
 rem
 rem Safe to re-run: finished files are skipped, partial ones resumed. The
 rem interpreter is picked the way run_cli.bat picks it, and gdown is installed
@@ -23,6 +26,7 @@ set "DATA_ID=1byKtnR64tYzP8p0AviZQRwFvFwairrjH"
 set "META_ID=1hSZqIjddwi8PmW_Q0KebmD0bb1ctK5qD"
 set "V052_ID=1JqkTvGBbVFHsaK4juMqiJ_9GyUv6C_ft"
 set "V053_ID=1kZAL3ZstGPA5y-SDeFvbnB9CzcnMv2rX"
+set "V054_ID=1OB0PwJC4MLpJq7QPiMDpYBvv1ZAMcrQ-"
 set "DEST=%HERE%train_data_v052"
 
 set "RELEASE=%~1"
@@ -33,8 +37,11 @@ if /i "%RELEASE%"=="v052" (
 ) else if /i "%RELEASE%"=="v053" (
     set "GEN_ID=%V053_ID%"
     set "GEN_DEST=%HERE%train_data_v053\train_data"
+) else if /i "%RELEASE%"=="v054" (
+    set "GEN_ID=%V054_ID%"
+    set "GEN_DEST=%HERE%train_data_v054\train_data"
 ) else (
-    echo usage: download_dataset.bat [v052^|v053]
+    echo usage: download_dataset.bat [v052^|v053^|v054]
     exit /b 1
 )
 
@@ -69,6 +76,9 @@ for %%d in ("%DEST%\data" "%DEST%\metadata" "%GEN_DEST%") do (
 )
 if /i "%RELEASE%"=="v053" (
     echo done. pass -c config_kr_v053.json to cb.py to use the v053 answer key.
+) else if /i "%RELEASE%"=="v054" (
+    echo done. write the v0.5.4 training split with
+    echo   cb.py split -c config_kr_v054_gen_norefusal.json --out-train ../ground_truth_v054/train_gen054_norefusal
 ) else (
     echo done. run_cli.bat works with no path arguments now.
 )

@@ -171,15 +171,20 @@ The dataset behind them is on
 [Google Drive](https://drive.google.com/drive/folders/1Cz7S-QhXRwQgsajDDyjBAC8vK30jQQTN?usp=sharing).
 In the shared folder, `data/` holds the source documents (the raw corpus),
 `train_data/` the synthetic AI-ready training set generated from it,
-`metadata/` the collector catalogues, `train_data_v053/` the v0.5.3
-regeneration of `train_data/`, and `scripts/`, `certs/` and `summary.md` how it
+`metadata/` the collector catalogues, `train_data_v053/` and `train_data_v054/`
+the v0.5.3 and v0.5.4 regenerations of `train_data/`, and `scripts/`, `certs/` and `summary.md` how it
 was collected. One command fetches the three data folders into place —
 `./download_dataset.sh` (or `download_dataset.bat` on Windows) installs gdown
 into the same interpreter the launchers use, downloads them, resumes if
 interrupted, and is safe to re-run. `./download_dataset.sh v053` fetches
 `train_data_v053/` instead of `train_data/`, into `train_data_v053/train_data`,
 beside the shared `data/` and `metadata/`; score it with
-`-c config_kr_v053.json`. Downloading by hand works too: put the
+`-c config_kr_v053.json`. `./download_dataset.sh v054` fetches the v0.5.4
+training set into `train_data_v054/train_data`; it feeds the v0.5.4 training
+split rather than a new key (the v0.5.4 key is mined from the v0.5.3 corpus),
+so write the split with
+`cb.py split -c config_kr_v054_gen_norefusal.json --out-train ../ground_truth_v054/train_gen054_norefusal`.
+Downloading by hand works too: put the
 three data folders into the repository as `train_data_v052/`, keeping their
 names:
 
