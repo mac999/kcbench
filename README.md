@@ -205,7 +205,9 @@ Pick the variant with `-c`: `config_kr.json` for this corpus,
 Neither is the default — with both present the tools ask which, because a
 reproduction must not depend on which file happens to be named
 `config.json`. Each variant names its own corpus, generated set and answer
-key, so the two never write into each other. The item sets
+key, so the two never write into each other. Pass `-c` each time, or set
+`KCBENCH_CONFIG=<file>` to choose one when several are present and no `-c` is
+given (the browser view sets it for the jobs it starts). The item sets
 alone score any model closed or open book; the download additionally unlocks
 `ppl` and `rag` (both read the held-out chunks), the image tracks (`vlm`,
 `uc3_bim_site`), `verify`, and the full rebuild -- `cb.py build` and `split`
