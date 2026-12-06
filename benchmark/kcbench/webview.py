@@ -53,6 +53,7 @@ FLASK_HINT = (
 # whatever else is resident -- which is how training runs on this project died.
 # The queue is one deep so the page cannot start that by accident.
 MAX_LOG_LINES = 4000
+CONFIG_PATH = ""  # set by main() once the config is resolved
 
 # What the left and right panels are allowed to show. Anything outside these
 # roots is refused, so a crafted path cannot walk out of the benchmark.
@@ -141,6 +142,21 @@ COMMAND_SPECS: Dict[str, Dict[str, Any]] = {
          "placeholder": "review_queue.jsonl"},
         {"flag": "--xlsx", "type": "text", "placeholder": "review.xlsx"},
         {"flag": "--merge", "type": "text", "placeholder": "reviewed.xlsx"}]},
+    "autoreview": {"group": "review", "fields": [
+        {"flag": "--queue", "type": "text", "required": True,
+         "placeholder": "review_queue.jsonl"},
+        {"flag": "--provider", "type": "select", "options": ["", "anthropic", "openai"],
+         "help": "empty: auto_review.provider in the config"},
+        {"flag": "--model", "type": "text", "placeholder": "claude-opus-5-5"},
+        {"flag": "--limit", "type": "number", "placeholder": "smoke test: 5"},
+        {"flag": "--all", "type": "flag",
+         "help": "also judge items an expert already judged, to measure agreement"},
+        {"flag": "--redo", "type": "flag",
+         "help": "judge again items that already carry an AI review"},
+        {"flag": "--fill", "type": "flag",
+         "help": "copy the AI verdict into items nobody has judged yet"},
+        {"flag": "--dry-run", "type": "flag",
+         "help": "print the first prompt; no API call"}]},
     "review": {"group": "review", "fields": []},
     "export": {"group": "review", "fields": []},
 }
@@ -160,6 +176,10 @@ class Job:
         self.dropped = 0
         self._lock = threading.Lock()
         env = dict(os.environ, PYTHONUNBUFFERED="1")
+        # the config this webview was started with, for a job that names none;
+        # resolve_config reads it only where it would otherwise stop and ask
+        if CONFIG_PATH:
+            env.setdefault("KCBENCH_CONFIG", CONFIG_PATH)
         self.proc = subprocess.Popen(
             [sys.executable, str(cwd / "cb.py"), command, *args],
             cwd=str(cwd), env=env, stdout=subprocess.PIPE,
@@ -769,6 +789,10 @@ def main(argv: List[str] | None = None) -> int:
 
     cfg = resolve_config(args)
     describe(cfg)
+    global CONFIG_PATH
+    if cfg.get("_config_path"):
+        # absolute: jobs run from benchmark/, the webview may have been started elsewhere
+        CONFIG_PATH = str(Path(cfg["_config_path"]).resolve())
 
     app = create_app(cfg, Jobs(), readonly=args.readonly)
     url = f"http://{args.host}:{args.port}/"

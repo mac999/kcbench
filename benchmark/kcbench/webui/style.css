@@ -331,6 +331,15 @@ table.grid tr:hover td { background: var(--surface-2); }
 .rvitem .vd.broken { color: var(--bad); }
 .rvitem .vd.ambiguous { color: var(--warn); }
 .rvitem .vd.blank { color: var(--ink-faint); }
+.rvitem .vd.ai { opacity: 0.45; }
+.rvai { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--rule); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.rvaihead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rvaihead h3 { margin: 0; }
+.rvainote { margin: 0; }
+.rvai .rvans { align-self: stretch; }
+.rvaiv.ok { color: var(--good); }
+.rvaiv.broken { color: var(--bad); }
+.rvaiv.ambiguous { color: var(--warn); }
 
 .rvcard { max-width: 1200px; padding: 4px 8px 24px; }
 .rvcard h3 { margin: 14px 0 4px; font-size: 12px; color: var(--ink-soft); text-transform: none; }

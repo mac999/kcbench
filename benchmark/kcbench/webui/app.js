@@ -77,6 +77,9 @@ const I18N = {
     'rv.judged': 'judged', 'rv.queuedFor': 'queued:',
     'rv.apply': 'When the queue is done, fold it in with: python cb.py review --queue <file> --apply',
     'rv.readonly': 'Read-only demo: verdicts do not save here. Run the webview locally (without --readonly) to review.',
+    'rv.aiRun': 'AI review', 'rv.aiRunTip': 'Judge the unjudged items of this queue with the model set under auto_review in Settings (cb.py autoreview). Keys come from the secrets file, not the config.',
+    'rv.aiTitle': 'AI suggestion', 'rv.aiAdopt': 'Use this verdict',
+    'rv.aiHint': 'A suggestion only: it counts once you adopt it or judge the item yourself.',
   },
   ko: {
     'brand.sub': '벤치마크 콘솔',
@@ -145,6 +148,9 @@ const I18N = {
     'rv.judged': '판정', 'rv.queuedFor': '선별 사유:',
     'rv.apply': '검수가 끝나면 반영: python cb.py review --queue <파일> --apply',
     'rv.readonly': '읽기 전용 데모: 여기서는 판정이 저장되지 않습니다. 로컬에서 webview를 --readonly 없이 실행하면 판정할 수 있습니다.',
+    'rv.aiRun': 'AI 검수', 'rv.aiRunTip': '이 큐의 미판정 문항을 설정 탭 auto_review의 모델로 판정합니다(cb.py autoreview). API 키는 config가 아니라 secrets 파일에서 읽습니다.',
+    'rv.aiTitle': 'AI 판정 제안', 'rv.aiAdopt': '이 판정 채택',
+    'rv.aiHint': '제안일 뿐입니다. 채택하거나 직접 판정해야 판정으로 기록됩니다.',
   },
 };
 
@@ -292,7 +298,7 @@ function renderStatus() {
   $('stop').disabled = !(job && job.running);
 }
 function logClass(line) {
-  if (/\bERROR\b|Traceback|\bFAILED\b/.test(line)) return 'err';
+  if (/\bERROR\b|Traceback|\bFAILED\b|^AI review stopped/.test(line)) return 'err';
   if (/\bWARNING\b/.test(line)) return 'warn';
   return '';
 }
@@ -312,7 +318,14 @@ async function pollLog() {
     if (r.job.running) pollTimer = setTimeout(pollLog, 700);
     else {
       appendLog([`— exit ${r.job.code} after ${r.job.elapsed}s —`], r.job.code === 0 ? 'done' : 'err');
+      // a failure's reason sits above the exit line: open a collapsed log far enough to show it
+      if (r.job.code !== 0 && $('logpanel').offsetHeight < 200) {
+        $('logpanel').style.height = '200px';
+        const box = $('log'); if (box) box.scrollTop = box.scrollHeight;
+      }
       refreshTrees(); loadRuns(); loadTracks();
+      // show what the AI review wrote into the open queue
+      if (r.job.command === 'autoreview' && REVIEW.file) openReviewQueue(REVIEW.file).catch(() => {});
     }
   } catch (e) { appendLog(['log poll failed: ' + e.message], 'err'); }
 }
@@ -1042,8 +1055,10 @@ function renderReviewItems() {
   const box = $('reviewItems'); box.innerHTML = '';
   REVIEW.rows.forEach((r, i) => {
     const v = (r.verdict || '').trim();
+    const ai = !v && r.ai_review ? r.ai_review.verdict : '';
     const row = el('div', 'rvitem' + (i === REVIEW.idx ? ' active' : ''));
-    row.appendChild(el('span', 'vd ' + (v || 'blank'), rvGlyph(v)));
+    // an unjudged item with an AI suggestion shows the suggestion, dimmed
+    row.appendChild(el('span', 'vd ' + (v || (ai ? 'ai ' + ai : 'blank')), rvGlyph(v || ai)));
     row.appendChild(el('span', 'nm', `${i + 1} · ${r.id || ''}`));
     row.addEventListener('click', () => showReviewItem(i));
     box.appendChild(row);
@@ -1061,6 +1076,13 @@ function lawUrl(doc) {
     n = n.replace(/[\s_]*((일부|전부|제)?개정(고시안|훈령안|고시|훈령|안)?|고시안|훈령안|고시|훈령|예규|공고|전문|\(전문\)|\d{6,8})\s*$/, '').trim();
   }
   return 'https://www.law.go.kr/LSW/unSc.do?query=' + encodeURIComponent(n || doc);
+}
+
+// the AI review runs as an ordinary job: the top bar shows the command, the log follows it
+function rvAutoReview() {
+  if (!REVIEW.file) return;
+  loadCommand('autoreview', { '--queue': REVIEW.file });
+  startRun();
 }
 
 async function saveVerdict(rec, patch) {
@@ -1212,6 +1234,31 @@ function showReviewItem(i) {
     card.appendChild(det);
   }
 
+  // what `cb.py autoreview` suggested; it becomes a verdict only when adopted
+  const ai = rec.ai_review;
+  if (ai && ai.verdict) {
+    const box = el('div', 'rvai');
+    const top = el('div', 'rvaihead');
+    top.appendChild(el('h3', null, t('rv.aiTitle')));
+    top.appendChild(el('span', 'pill rvaiv ' + ai.verdict, t('rv.' + ai.verdict)));
+    top.appendChild(el('span', 'hint', [ai.model, ai.at].filter(Boolean).join(' · ')));
+    box.appendChild(top);
+    if (ai.note) box.appendChild(el('p', 'rvainote', ai.note));
+    if (ai.fixed_answer) box.appendChild(el('pre', 'rvans', ai.fixed_answer));
+    const adopt = el('button', 'ghost small', t('rv.aiAdopt'));
+    adopt.disabled = !!STATE.readonly;
+    adopt.addEventListener('click', async () => {
+      const cur = REVIEW.rows[REVIEW.idx];
+      const patch = { verdict: ai.verdict };
+      if (!(cur.fixed_answer || '').trim() && ai.fixed_answer) patch.fixed_answer = ai.fixed_answer;
+      if (!(cur.note || '').trim() && ai.note) patch.note = `[AI ${ai.model || ''}] ${ai.note}`;
+      try { await saveVerdict(cur, patch); rvAdvance(); } catch (e) { window.alert(e.message); }
+    });
+    box.appendChild(adopt);
+    box.appendChild(el('div', 'hint', t('rv.aiHint')));
+    card.appendChild(box);
+  }
+
   // the verdict row: a click is a save
   const edit = el('div', 'rvedit');
   const btns = el('div', 'rvverdicts');
@@ -1256,7 +1303,11 @@ function showReviewItem(i) {
   const label = `${REVIEW.file} · ${REVIEW.idx + 1}/${REVIEW.rows.length} · ${t('rv.judged')} ${judged}`;
   const sheet = el('a', 'ghost small rvsheet', t('rv.sheet') + ' ↓');
   sheet.href = `/api/review/sheet?path=${encodeURIComponent(REVIEW.file)}`;
-  setViewer(label, [sheet], card);
+  const aiRun = el('button', 'ghost small', t('rv.aiRun') + ' ▶');
+  aiRun.title = t('rv.aiRunTip');
+  aiRun.disabled = !!STATE.readonly || !!(STATE.job && STATE.job.running);
+  aiRun.addEventListener('click', rvAutoReview);
+  setViewer(label, [aiRun, sheet], card);
   const first = excerpt.querySelector('mark');
   if (first) excerpt.scrollTop = Math.max(0, first.offsetTop - excerpt.offsetTop - 60);
 }

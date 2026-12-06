@@ -234,6 +234,7 @@ the published `holdout.json`, which is what training reads.
 | `sample` | draw a labelling sample for a human reviewer |
 | `triage` | pick the items a human should review |
 | `sheet` | render a review queue as a spreadsheet, or fold one back |
+| `autoreview` | judge a review queue with Claude or OpenAI, as a suggestion beside the expert's verdict |
 | `review` | apply review verdicts, kept across rebuilds |
 | `export` | package the built benchmark, with an lm-eval-harness config |
 | `webview` | browse and run the whole thing in a browser |
@@ -298,6 +299,28 @@ away, and a verdict saved back into the queue file (keyboard: 1/2/3 to judge,
 arrows to move). The same queue downloads as a spreadsheet for a reviewer
 outside the repository, and `cb.py sheet --merge` folds the filled workbook
 back in.
+
+The tab's AI review button runs `cb.py autoreview` on the open queue: Claude or
+an OpenAI model judges each unjudged item against its excerpt and the result
+is shown on the item as a suggestion, which counts only once it is adopted.
+The model and provider are set under `auto_review` in the config (Settings
+tab); API keys are read from `~/.kcbench/secrets.json` (format in
+`benchmark/secrets.example.json`) or `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`,
+never from the config. Install the SDK of the provider you use:
+`pip install anthropic` or `pip install openai`.
+
+```
+python cb.py autoreview --queue review_queue_demo.jsonl              # unjudged items only
+python cb.py autoreview --queue Q --provider openai --model gpt-5   # override the config
+python cb.py autoreview --queue Q --all --limit 5                   # expert-judged too; prints agreement
+python cb.py autoreview --queue Q --redo                            # judge again over an earlier AI review
+python cb.py autoreview --queue Q --fill                            # also copy into blank verdicts
+python cb.py autoreview --queue Q --dry-run                         # print the prompt, call nothing
+```
+
+The result goes into each row's `ai_review` field; `--fill` is the only flag
+that writes a verdict, and only where none exists. The queue is copied to
+`.bak` before the first call, and `--secrets PATH` points at another key file.
 
 ```
 python cb.py webview                       # opens http://127.0.0.1:8799

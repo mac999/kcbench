@@ -4,5 +4,6 @@
 requests>=2.31
 
 # flask>=3; openpyxl      # cb.py webview (openpyxl: the review tab's spreadsheet)
+# anthropic / openai      # cb.py autoreview, only the provider you use
 # torch; transformers     # cb.py ppl
 # torch; transformers; peft   # training/

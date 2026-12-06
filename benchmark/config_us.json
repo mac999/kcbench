@@ -351,6 +351,24 @@
     "sample_seed": 20260814,
     "no_answer_threshold": 0.5
   },
+  "auto_review": {
+    "_comment": "cb.py autoreview: a frontier model judges a review queue before or beside the expert, stored as ai_review on each row. provider picks the block below; --provider and --model override it. API keys are not kept here: they are read from secrets_file ({\"anthropic_api_key\": ..., \"openai_api_key\": ...}), then from ANTHROPIC_API_KEY / OPENAI_API_KEY. workers is how many items are in flight at once; the queue is written back every checkpoint_every items.",
+    "provider": "anthropic",
+    "secrets_file": "~/.kcbench/secrets.json",
+    "workers": 4,
+    "checkpoint_every": 10,
+    "anthropic": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "max_tokens": 16000,
+      "fallbacks": "default"
+    },
+    "openai": {
+      "model": "gpt-5",
+      "reasoning_effort": "medium",
+      "base_url": ""
+    }
+  },
   "export": {
     "_comment": "Packaging for external harnesses.",
     "lm_eval_harness": true,

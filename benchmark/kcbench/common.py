@@ -18,6 +18,7 @@ import hashlib
 import json
 import logging
 import math
+import os
 import re
 import sys
 import unicodedata
@@ -329,6 +330,9 @@ def resolve_config(args: argparse.Namespace | None = None) -> Dict[str, Any]:
             path = plain
         elif len(variants) == 1:
             path = variants[0]
+        elif variants and os.environ.get("KCBENCH_CONFIG"):
+            # a job the webview started: the config the webview itself runs on
+            path = Path(os.environ["KCBENCH_CONFIG"])
         elif variants:
             raise SystemExit(
                 "several dataset variants are present; pass -c to choose one:\n  "
