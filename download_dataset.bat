@@ -13,7 +13,7 @@ rem     download_dataset.bat v053 generated
 rem                                        the regeneration only, without data\
 rem                                        and metadata\: enough for the corpus
 rem                                        of a retrieval run (cb.py rag,
-rem                                        benchmark\tools_m1_export.py --corpus)
+rem                                        benchmark\tools_kcax_refsets.py --corpus)
 rem
 rem All releases share one corpus and catalogue, so data\ and metadata\ always
 rem go to train_data_v052\, where the later configs inherit them from.

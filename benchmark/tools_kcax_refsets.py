@@ -1,10 +1,10 @@
-"""Export the held-out items of an answer key as KCAX m1 reference sets.
+"""Build the reference sets of a KCAX stack-alignment test from an answer key.
 
 Each set is written in the m1_model dataset_instruct format, one file per track,
 and corpus.jsonl holds every chunk of the generated corpus for a retrieval run.
 
-    python tools_m1_export.py -c config_kr_v054.json --out ../ref_sets_v054
-    python tools_m1_export.py -c config_kr_v054.json --out ../ref_sets_v054 --corpus
+    python tools_kcax_refsets.py -c config_kr_v054.json --out ../ref_sets_v054
+    python tools_kcax_refsets.py -c config_kr_v054.json --out ../ref_sets_v054 --corpus
 
 Only held-out items are written: an item whose question or answer overlaps the
 training data carries split=train in the key and is left out. A later release
@@ -15,6 +15,9 @@ InstructRecord contract.
 
 The gold chunk of an item is the corpus row whose chunk_sha256 equals the
 item's trace.chunk_sha256, so a retrieval run scores recall@k by digest.
+corpus.jsonl has the doc_id, section_path and text fields of the m1 training
+corpus, so the m1 Corpus reads it in place of dapt.jsonl (KCAX_DAPT_PATH for
+the p1 model_io agent).
 """
 from __future__ import annotations
 
@@ -28,7 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kcbench.common import log, resolve_config   # noqa: E402
 
-LOG = log("m1")
+LOG = log("refsets")
 
 try:
     from kcax_m1_model.domain.contracts import InstructRecord
@@ -36,7 +39,7 @@ except ImportError:          # kcax is not a kcbench dependency
     InstructRecord = None
 
 # answer-key file -> output name; uc6 uses the repaired key (v2). A config can
-# replace it with "m1_export": {"tracks": {...}} when a release renames a file.
+# replace it with "kcax_refsets": {"tracks": {...}} when a release renames a file.
 TRACKS = {
     "uc1_safety_qa": "uc1",
     "uc4_faithfulness": "uc4",
@@ -166,6 +169,7 @@ def write_corpus(base: Path, out: Path) -> set[str]:
                         fout.write(json.dumps({
                             "id": f"c{len(seen):05d}", "doc_id": rel.parent.name,
                             "category": rel.parts[0], "source_file": rel.as_posix(),
+                            "section_path": row.get("section_path") or "",
                             "chunk_sha256": sha, "text": text,
                         }, ensure_ascii=False) + "\n")
     return seen
@@ -185,7 +189,7 @@ def main() -> int:
         LOG.warning("kcax_m1_model not importable: records are written unvalidated")
 
     gold: dict[str, list[str]] = {}
-    tracks = cfg.get("m1_export", {}).get("tracks") or TRACKS
+    tracks = cfg.get("kcax_refsets", {}).get("tracks") or TRACKS
     for key_file, short in tracks.items():
         src = key_dir / f"{key_file}.jsonl"
         if not src.is_file():
