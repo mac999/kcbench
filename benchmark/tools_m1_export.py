@@ -7,7 +7,8 @@ and corpus.jsonl holds every chunk of the generated corpus for a retrieval run.
     python tools_m1_export.py -c config_kr_v054.json --out ../ref_sets_v054 --corpus
 
 Only held-out items are written: an item whose question or answer overlaps the
-training data carries split=train in the key and is left out. --corpus reads
+training data carries split=train in the key and is left out. A later release
+needs only its own config: out_dir names its key, generated_dir its corpus. --corpus reads
 generated_dir (fetch it with ./download_dataset.sh <release> generated). When
 the kcax m1 package is importable, every record is validated with its
 InstructRecord contract.
@@ -34,7 +35,8 @@ try:
 except ImportError:          # kcax is not a kcbench dependency
     InstructRecord = None
 
-# answer-key file -> output name; uc6 uses the repaired key (v2)
+# answer-key file -> output name; uc6 uses the repaired key (v2). A config can
+# replace it with "m1_export": {"tracks": {...}} when a release renames a file.
 TRACKS = {
     "uc1_safety_qa": "uc1",
     "uc4_faithfulness": "uc4",
@@ -183,7 +185,8 @@ def main() -> int:
         LOG.warning("kcax_m1_model not importable: records are written unvalidated")
 
     gold: dict[str, list[str]] = {}
-    for key_file, short in TRACKS.items():
+    tracks = cfg.get("m1_export", {}).get("tracks") or TRACKS
+    for key_file, short in tracks.items():
         src = key_dir / f"{key_file}.jsonl"
         if not src.is_file():
             LOG.warning("%s: missing, skipped", src)
