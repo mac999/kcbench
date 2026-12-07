@@ -9,6 +9,11 @@ rem                                        -c config_kr_v053.json
 rem     download_dataset.bat v054          also the v0.5.4 regeneration into
 rem                                        train_data_v054\train_data, for
 rem                                        -c config_kr_v054_gen_norefusal.json
+rem     download_dataset.bat v053 generated
+rem                                        the regeneration only, without data\
+rem                                        and metadata\: enough for the corpus
+rem                                        of a retrieval run (cb.py rag,
+rem                                        benchmark\tools_m1_export.py --corpus)
 rem
 rem All releases share one corpus and catalogue, so data\ and metadata\ always
 rem go to train_data_v052\, where the later configs inherit them from.
@@ -31,6 +36,11 @@ set "DEST=%HERE%train_data_v052"
 
 set "RELEASE=%~1"
 if "%RELEASE%"=="" set "RELEASE=v052"
+set "ONLY=%~2"
+if not "%ONLY%"=="" if /i not "%ONLY%"=="generated" (
+    echo usage: download_dataset.bat [v052^|v053^|v054] [generated]
+    exit /b 1
+)
 if /i "%RELEASE%"=="v052" (
     set "GEN_ID=%V052_ID%"
     set "GEN_DEST=%DEST%\train_data"
@@ -41,7 +51,7 @@ if /i "%RELEASE%"=="v052" (
     set "GEN_ID=%V054_ID%"
     set "GEN_DEST=%HERE%train_data_v054\train_data"
 ) else (
-    echo usage: download_dataset.bat [v052^|v053^|v054]
+    echo usage: download_dataset.bat [v052^|v053^|v054] [generated]
     exit /b 1
 )
 
@@ -67,11 +77,19 @@ if errorlevel 1 (
 )
 
 echo downloading %RELEASE% (re-runs resume where they stopped)
+if /i "%ONLY%"=="generated" goto :generated
 call :fetch "%DATA_ID%" "%DEST%\data"     || exit /b 1
 call :fetch "%META_ID%" "%DEST%\metadata" || exit /b 1
 call :fetch "%GEN_ID%"  "%GEN_DEST%"      || exit /b 1
+set CHECK="%DEST%\data" "%DEST%\metadata" "%GEN_DEST%"
+goto :check
 
-for %%d in ("%DEST%\data" "%DEST%\metadata" "%GEN_DEST%") do (
+:generated
+call :fetch "%GEN_ID%"  "%GEN_DEST%"      || exit /b 1
+set CHECK="%GEN_DEST%"
+
+:check
+for %%d in (%CHECK%) do (
     dir /s /b /a-d "%%~d" >nul 2>&1 && (echo   %%~d ok) || (echo   %%~d EMPTY - the Drive layout may have changed)
 )
 if /i "%RELEASE%"=="v053" (

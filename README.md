@@ -184,6 +184,13 @@ training set into `train_data_v054/train_data`; it feeds the v0.5.4 training
 split rather than a new key (the v0.5.4 key is mined from the v0.5.3 corpus),
 so write the split with
 `cb.py split -c config_kr_v054_gen_norefusal.json --out-train ../ground_truth_v054/train_gen054_norefusal`.
+A trailing `generated` (`./download_dataset.sh v053 generated`) fetches the
+regeneration alone, without `data/` and `metadata/`: enough to build the
+retrieval corpus of the v0.5.4 key. `benchmark/tools_m1_export.py -c
+config_kr_v054.json --out ../ref_sets_v054 --corpus` then writes the held-out
+items as KCAX m1 reference sets and `corpus.jsonl`, the whole generated corpus
+deduplicated by sha256, against which an item's `trace.chunk_sha256` marks its
+gold chunk.
 Downloading by hand works too: put the
 three data folders into the repository as `train_data_v052/`, keeping their
 names:
@@ -447,6 +454,7 @@ benchmark/
   tools_breakdown.py     score by two axes at once, and a majority-class floor
   tools_subject_split.py split a run by whether the mined subject is well formed
   tools_rehead.py        repair a finished run's per-track summary without rescoring
+  tools_m1_export.py     held-out items as KCAX m1 reference sets, with the retrieval corpus
 training/
   dapt.py                stage 1, domain-adaptive pre-training
   sft.py                 stage 2, supervised fine-tuning
